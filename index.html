@@ -96,8 +96,12 @@ input[type=checkbox]{accent-color:var(--y)}
 .seg.gmode{margin:12px 0 0;border-width:2px}
 .seg.mlay{margin:10px 0 0;border-width:2px}.seg.mlay button{min-height:32px;border-left-width:2px;font-size:10px}
 
+.slov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;pointer-events:none}.slov:empty{display:none}
+.slov>div{pointer-events:auto;max-width:320px;padding:16px;background:var(--bg);border:2px solid var(--line2);border-top-color:var(--hl);text-align:center}
+.slov p{margin:6px 0}.slk{font:700 11px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--hl-t)}.slk.bad{color:var(--red)}
+.slw{font-size:14px;line-height:1.45}.sls{font:700 40px/1.1 var(--mono);color:var(--hl-t)}.slb{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}.slb .btn{margin:0}
 .mapw{position:relative;margin:8px -14px 0;height:58vh;min-height:260px;background:var(--card);border-top:2px solid var(--line2);border-bottom:2px solid var(--line2);overflow:hidden}
-#msvg,#stc,#cbc{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#msvg,#slc,#cbc{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
 .mzb .fx.cbvw{font-size:10px;letter-spacing:.04em}.cbleg{display:flex;flex-wrap:wrap;gap:2px 10px;margin:6px 0 0;font-size:10px}.cbleg span{display:inline-flex;align-items:center;gap:4px}.cbleg i{width:8px;height:8px;display:inline-block}
 .seg.gmode button{letter-spacing:.08em}
 #msvg .mland{fill:var(--line)}#msvg .mline{fill:none;stroke:var(--line2);stroke-width:1;vector-effect:non-scaling-stroke;stroke-linejoin:round}
@@ -532,7 +536,7 @@ label.ck input{width:20px;height:20px}
 })();
 </script>
 <script id="crate-main" type="text/x-crate">
-const APP_VERSION=109,APP_DATE='28 Nov 2026';
+const APP_VERSION=110,APP_DATE='28 Nov 2026';
 const COVER_CACHE='vinyl-covers-2'; // must match COVERS in sw.js
 const DEFAULT_LOCS=[
  {id:'kallax',name:'Kallax shelf',mode:'grid',cols:3,rows:4,cap:0,formats:['lp']},
@@ -2632,13 +2636,13 @@ function cqDraw(){const b=$('#qz');if(!b)return;const back=`<button class="qback
   if($('#cqnext'))$('#cqnext').onclick=()=>{qz.i++;cqDraw()};
 }
 // icons for the Explore tabs and the Artists modes; only the open one shows its name
-const EXI={"pick": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"4\" y=\"4\" width=\"16\" height=\"16\"/><circle cx=\"9\" cy=\"9\" r=\"1\"/><circle cx=\"15\" cy=\"15\" r=\"1\"/><circle cx=\"15\" cy=\"9\" r=\"1\"/><circle cx=\"9\" cy=\"15\" r=\"1\"/></svg>", "heard": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 9h4l5-4v14l-5-4H4z\"/><path d=\"M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11\"/></svg>", "stats": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 20V12M10 20V5M15 20V9M20 20v-6\"/></svg>", "timeline": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M12 7v5l3.5 2.5\"/></svg>", "live": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z\"/><path d=\"M14 8v8\" stroke-dasharray=\"2 2\"/></svg>", "graph": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"6\" cy=\"6\" r=\"2.5\"/><circle cx=\"18\" cy=\"9\" r=\"2.5\"/><circle cx=\"9\" cy=\"18\" r=\"2.5\"/><path d=\"M8 7l8 2M7 8l2 8M16 11l-5 5\"/></svg>"},GMI={"graph": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"3\"/><circle cx=\"4\" cy=\"5\" r=\"1.8\"/><circle cx=\"20\" cy=\"5\" r=\"1.8\"/><circle cx=\"12\" cy=\"21\" r=\"1.8\"/><path d=\"M10 10L5 6M14 10l5-4M12 15v4\"/></svg>", "stars": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z\"/><circle cx=\"19\" cy=\"19\" r=\"1\"/><circle cx=\"5\" cy=\"19\" r=\"1\"/></svg>", "map": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 21s-7-6.5-7-11a7 7 0 0 1 14 0c0 4.5-7 11-7 11z\"/><circle cx=\"12\" cy=\"10\" r=\"2.5\"/></svg>", "cube": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3l8 4.5v9L12 21l-8-4.5v-9z\"/><path d=\"M4 7.5l8 4.5 8-4.5M12 12v9\"/></svg>", "quiz": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\"/><path d=\"M9 9a3 3 0 1 1 4 2.8c-.7.3-1 .9-1 1.7V15\"/><circle cx=\"12\" cy=\"18.5\" r=\".6\"/></svg>"};
+const EXI={"pick": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"4\" y=\"4\" width=\"16\" height=\"16\"/><circle cx=\"9\" cy=\"9\" r=\"1\"/><circle cx=\"15\" cy=\"15\" r=\"1\"/><circle cx=\"15\" cy=\"9\" r=\"1\"/><circle cx=\"9\" cy=\"15\" r=\"1\"/></svg>", "heard": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 9h4l5-4v14l-5-4H4z\"/><path d=\"M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11\"/></svg>", "stats": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 20V12M10 20V5M15 20V9M20 20v-6\"/></svg>", "timeline": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M12 7v5l3.5 2.5\"/></svg>", "live": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z\"/><path d=\"M14 8v8\" stroke-dasharray=\"2 2\"/></svg>", "graph": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"6\" cy=\"6\" r=\"2.5\"/><circle cx=\"18\" cy=\"9\" r=\"2.5\"/><circle cx=\"9\" cy=\"18\" r=\"2.5\"/><path d=\"M8 7l8 2M7 8l2 8M16 11l-5 5\"/></svg>"},GMI={"graph": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"3\"/><circle cx=\"4\" cy=\"5\" r=\"1.8\"/><circle cx=\"20\" cy=\"5\" r=\"1.8\"/><circle cx=\"12\" cy=\"21\" r=\"1.8\"/><path d=\"M10 10L5 6M14 10l5-4M12 15v4\"/></svg>", "slice": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 20L16 8l3-4-4 3L3 19z\"/><path d=\"M14 14l2 2M17 11l2 2\"/></svg>", "map": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 21s-7-6.5-7-11a7 7 0 0 1 14 0c0 4.5-7 11-7 11z\"/><circle cx=\"12\" cy=\"10\" r=\"2.5\"/></svg>", "cube": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3l8 4.5v9L12 21l-8-4.5v-9z\"/><path d=\"M4 7.5l8 4.5 8-4.5M12 12v9\"/></svg>", "quiz": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\"/><path d=\"M9 9a3 3 0 1 1 4 2.8c-.7.3-1 .9-1 1.7V15\"/><circle cx=\"12\" cy=\"18.5\" r=\".6\"/></svg>"};
 const SR_IC=`<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/></svg>`,X_IC=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>`;
 function artistsHTML(){
-  return `<div class="seg gmode icseg" role="tablist">${['graph','stars','map','cube','quiz'].map(k=>{const t=k[0].toUpperCase()+k.slice(1);return `<button class="${grMode==k?'on':''}" data-gmode="${k}" role="tab" aria-selected="${grMode==k}" aria-label="${t}" title="${t}">${GMI[k]}${grMode==k?`<span>${t}</span>`:''}</button>`}).join('')}</div>`+
-    (grMode=='quiz'?'<div id="qz"></div>':grMode=='map'?mapHTML():grMode=='cube'?cubeHTML():grMode=='stars'?starsHTML():graphHTML());
+  return `<div class="seg gmode icseg" role="tablist">${['graph','map','cube','slice','quiz'].map(k=>{const t=k[0].toUpperCase()+k.slice(1);return `<button class="${grMode==k?'on':''}" data-gmode="${k}" role="tab" aria-selected="${grMode==k}" aria-label="${t}" title="${t}">${GMI[k]}${grMode==k?`<span>${t}</span>`:''}</button>`}).join('')}</div>`+
+    (grMode=='quiz'?'<div id="qz"></div>':grMode=='map'?mapHTML():grMode=='cube'?cubeHTML():grMode=='slice'?sliceHTML():graphHTML());
 }
-/* Graph, Stars and Map fill the screen down to the tab bar, so the page itself never scrolls; their info panel sits
+/* Graph, Map, Cube and Slice fill the screen down to the tab bar, so the page itself never scrolls; their info panel sits
    inside the box (under the graph, over the map and the sky). Tapping a panel's title folds it to one line */
 let vMin=KV.getItem('vinylInfoMin')=='1';
 function vFit(){const pb=parseFloat(getComputedStyle(document.body).paddingBottom)||0;
@@ -2647,70 +2651,109 @@ function vWire(){document.querySelectorAll('.vinfo,.vov').forEach(el=>{el.classL
     el.onclick=e=>{if(e.target.closest('b')?.parentElement===el){vMin=!vMin;KV.setItem('vinylInfoMin',vMin?'1':'0');document.querySelectorAll('.vinfo,.vov').forEach(x=>x.classList.toggle('min',vMin))}}});
   const kb=$('#gkeyb'),kc=$('#gkeyc');if(kb&&kc){const ks=h=>{kc.hidden=h;kb.setAttribute('aria-expanded',!h);kb.classList.toggle('on',!h)};kb.onclick=e=>{e.stopPropagation();ks(!kc.hidden)};$('#gbox').addEventListener('pointerdown',e=>{if(!kc.hidden&&!e.target.closest('#gkeyc,#gkeyb'))ks(true)});}
   const gr=$('#gres');if(gr&&window.ResizeObserver){const ro=new ResizeObserver(()=>vFit());ro.observe(gr)}}
-addEventListener('resize',()=>{if(!$('.vfit'))return;vFit();if($('#stc'))stQueue();if($('#msvg'))mapApply();if($('#cbc'))cbKick()});
-function artistsMount(){vFit();vWire();if(wanderT&&grMode!='graph')wanderStop();if(grMode=='quiz')qzDraw();else if(grMode=='map')mapMount();else if(grMode=='stars')stMount();else if(grMode=='cube')cbMount();else grMount()}
+addEventListener('resize',()=>{if(!$('.vfit'))return;vFit();if($('#slc'))slSize();if($('#msvg'))mapApply();if($('#cbc'))cbKick()});
+function artistsMount(){vFit();vWire();if(wanderT&&grMode!='graph')wanderStop();if(grMode=='quiz')qzDraw();else if(grMode=='map')mapMount();else if(grMode=='slice')slMount();else if(grMode=='cube')cbMount();else grMount()}
 
-/* Explore → Artists → Stars: the whole collection at once. Every artist is a star, sized by its records, grouped in a
-   cluster per genre (the clusters packed in a spiral, biggest in the middle). Tap a star to light up its connections:
-   members, collaborators, producers, samples, influences, similar artists, and artists from the same town or event */
-let stCache=null,stView=null,stSel=null;
-function stLayout(){const key=grKey();if(stCache&&stCache.key==key)return stCache;
-  const g=artGroups(),cl=new Map();
-  g.forEach(o=>{const gc={};o.rs.forEach(r=>{const k=r.genre||'No genre';gc[k]=(gc[k]||0)+1});const gen=Object.entries(gc).sort((a,b)=>b[1]-a[1])[0][0];
-    if(!cl.has(gen))cl.set(gen,[]);cl.get(gen).push(o)});
-  const stars=[],placed=[];
-  [...cl.entries()].sort((a,b)=>b[1].length-a[1].length).forEach(([gen,list])=>{const R=7*Math.sqrt(list.length)+10;let x=0,y=0;
-    for(let t=0;t<20000;t++){const a=t*.31,r=t*.9;x=Math.cos(a)*r;y=Math.sin(a)*r;if(placed.every(p=>Math.hypot(p.x-x,p.y-y)>p.R+R+16))break}
-    placed.push({x,y,R,gen,n:list.length});
-    list.sort((a,b)=>b.rs.length-a.rs.length).forEach((o,j)=>{const a=j*2.39996,r=R*Math.sqrt((j+.5)/list.length);
-      stars.push({k:o.k,name:o.name,c:o.rs.length,gen,x:x+Math.cos(a)*r,y:y+Math.sin(a)*r})})});
-  return stCache={key,stars,clusters:placed,byK:new Map(stars.map(s=>[s.k,s]))}}
-// a star's connections: other artists linked directly, or through a member, producer, place or event they share
-function stLinks(k){const {n,adj}=grData(),id='a:'+k,out=new Set();if(!adj.has(id))return [];
-  adj.get(id).forEach((e,x)=>{if(x.startsWith('a:'))out.add(x);else if('bkqeywp'.includes(n.get(x).t)){let c=0;adj.get(x).forEach((e2,y)=>{if(y!=id&&y.startsWith('a:')&&c++<12)out.add(y)})}});
-  return [...out].slice(0,80).map(x=>x.slice(2))}
-function starsHTML(){return `<div class="mapw vfit" id="stw"><canvas id="stc" aria-label="Every artist in your collection as a star, grouped by genre"></canvas>
-    <div class="mzb"><button class="fx" data-stz="1" aria-label="Zoom in">+</button><button class="fx" data-stz="-1" aria-label="Zoom out">−</button></div>
-    <div class="ginfo vov" id="stinfo"></div></div>`}
-function stFit(){const L=stLayout(),w=$('#stw');if(!w||!L.clusters.length)return;const xs=L.clusters.flatMap(c=>[c.x-c.R,c.x+c.R]),ys=L.clusters.flatMap(c=>[c.y-c.R,c.y+c.R]);
-  const ar=w.clientHeight/w.clientWidth,bw=Math.max(...xs)-Math.min(...xs),bh=Math.max(...ys)-Math.min(...ys);
-  stView={cx:(Math.max(...xs)+Math.min(...xs))/2,cy:(Math.max(...ys)+Math.min(...ys))/2,w:Math.max(bw,bh/ar)*1.08};stDraw()}
-let stRaf=0;const stQueue=()=>{if(!stRaf)stRaf=requestAnimationFrame(()=>{stRaf=0;stDraw()})};
-function stDraw(){const c=$('#stc');if(!c||!stView)return;const w=c.clientWidth,h=c.clientHeight,d=devicePixelRatio||1;
-  if(c.width!=Math.round(w*d)||c.height!=Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}
-  const x=c.getContext('2d'),L=stLayout(),s=w/stView.w,ox=stView.cx-stView.w/2,oy=stView.cy-h/s/2,P=p=>[(p.x-ox)*s,(p.y-oy)*s];
-  const ink=cssVar('--ink'),hl=cssVar('--hl'),mute=cssVar('--mute');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);
-  const lit=new Set(stSel?stLinks(stSel):[]),sel=stSel&&L.byK.get(stSel);
-  if(sel){const [sx,sy]=P(sel);x.strokeStyle=hl;x.lineWidth=1;lit.forEach(k=>{const t=L.byK.get(k);if(!t)return;const [tx,ty]=P(t);x.globalAlpha=.35;x.beginPath();x.moveTo(sx,sy);x.lineTo(tx,ty);x.stroke()});x.globalAlpha=1}
-  const zr=Math.min(2.4,Math.max(.7,s/1.6));
-  L.stars.forEach(st=>{const [px,py]=P(st);if(px<-8||px>w+8||py<-8||py>h+8)return;const r=(.7+Math.log2(1+st.c)*.55)*zr,on=st.k==stSel||lit.has(st.k);
-    x.globalAlpha=on?1:stSel?.35:.55+Math.min(.45,st.c/20);x.fillStyle=on?hl:ink;x.beginPath();x.arc(px,py,on?r+1:r,0,7);x.fill()});
-  x.globalAlpha=1;x.font=`600 10px ${cssVar('--mono')||'monospace'}`;x.textAlign='center';
-  L.clusters.forEach(cl=>{const [px,py]=P({x:cl.x,y:cl.y-cl.R-5});if(cl.R*s<10||px<-60||px>w+60||py<-10||py>h+20)return;x.fillStyle=mute;x.fillText(cl.gen.toUpperCase(),px,py)});
-  // names once zoomed in, or for the lit stars
-  if(s>2.2||sel){x.textAlign='left';x.font=`500 10px ${cssVar('--mono')||'monospace'}`;
-    L.stars.forEach(st=>{const on=st.k==stSel||lit.has(st.k);if(!on&&!(s>2.2&&(st.c>=3||s>5)))return;const [px,py]=P(st);if(px<-40||px>w||py<0||py>h)return;
-      x.fillStyle=on?hl:ink;x.globalAlpha=on?1:.75;x.fillText(st.name.length>22?st.name.slice(0,21)+'…':st.name,px+5,py+3.5)});x.globalAlpha=1}}
-function stInfo(){const el=$('#stinfo');if(!el)return;const L=stLayout();
-  if(!stSel){el.innerHTML=`<b>Your collection as stars</b><p class="mute" style="margin:4px 0 0">${L.stars.length} artists in ${plur(L.clusters.length,'genre')}. Bigger stars, more records. Tap a star to light up its connections; pinch or scroll to zoom.</p>`;return}
-  const st=L.byK.get(stSel),lit=stLinks(stSel);
-  el.innerHTML=`<b>${esc(st.name)}</b><p class="mute" style="margin:4px 0 0">${plur(st.c,'record')} · ${esc(st.gen)} · ${lit.length?`connected to ${plur(lit.length,'artist')} here`:'no connections found yet'}</p>
-    ${lit.length?`<p class="mute" style="margin:6px 0 0">${lit.slice(0,8).map(k=>esc(L.byK.get(k)?.name||'')).join(', ')}${lit.length>8?' and more':''}</p>`:''}<button class="btn" data-qgo="a:${esc(stSel)}">Open in the graph</button>`}
-function stMount(){stInfo();if(!stView)stFit();else stDraw();
-  const c=$('#stc'),pts=new Map();let last=null,moved=0;
-  const toW=(cx,cy)=>{const r=c.getBoundingClientRect(),s=r.width/stView.w;return [stView.cx-stView.w/2+(cx-r.left)/s,stView.cy-r.height/s/2+(cy-r.top)/s]};
-  const zoomAt=(f,cx,cy)=>{const [ux,uy]=toW(cx,cy),nw=Math.max(20,Math.min(20000,stView.w/f)),k=nw/stView.w;stView.cx=ux-(ux-stView.cx)*k;stView.cy=uy-(uy-stView.cy)*k;stView.w=nw;stQueue()};
-  c.onpointerdown=e=>{try{c.setPointerCapture(e.pointerId)}catch(_){}pts.set(e.pointerId,[e.clientX,e.clientY]);last=null;moved=0};
-  c.onpointermove=e=>{if(!pts.has(e.pointerId))return;const pv=pts.get(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);moved+=Math.abs(e.clientX-pv[0])+Math.abs(e.clientY-pv[1]);
-    if(pts.size==1){const s=c.getBoundingClientRect().width/stView.w;stView.cx-=(e.clientX-pv[0])/s;stView.cy-=(e.clientY-pv[1])/s;stQueue()}
-    else if(pts.size==2){const [a,b]=[...pts.values()],dd=Math.hypot(a[0]-b[0],a[1]-b[1]);if(last)zoomAt(dd/last,(a[0]+b[0])/2,(a[1]+b[1])/2);last=dd}};
-  c.onpointerup=c.onpointercancel=e=>{const tap=pts.size==1&&moved<8;pts.delete(e.pointerId);last=null;
-    if(tap){const [wx,wy]=toW(e.clientX,e.clientY),s=c.getBoundingClientRect().width/stView.w;let best=null,bd=18/s;
-      stLayout().stars.forEach(st=>{const dd=Math.hypot(st.x-wx,st.y-wy);if(dd<bd){bd=dd;best=st}});stSel=best?best.k:null;stInfo();stDraw()}};
-  c.onwheel=e=>{e.preventDefault();zoomAt(Math.exp(-e.deltaY/300),e.clientX,e.clientY)};
-  document.querySelectorAll('[data-stz]').forEach(b=>b.onclick=()=>{const r=c.getBoundingClientRect();zoomAt(+b.dataset.stz>0?1.8:1/1.8,r.left+r.width/2,r.top+r.height/2)});
-  const f=document.querySelector('[data-stfit]');if(f)f.onclick=()=>{stSel=null;stInfo();stFit()};
-}
+/* Explore → Artists → Slice: a silly game. Album covers fly up from the bottom; slice the metal ones with a swipe.
+   Depeche Mode, Front 242 and Nitzer Ebb are holy: slicing one ends the game at once. Slicing any other album, or
+   letting a metal one fall, costs one of three lives. Covers not seen yet are drawn as text cards until they load */
+const SL_HOLY=new Set(['depeche mode','front 242','nitzer ebb']);
+const slMetal=r=>/metal/i.test(r.genre||'')||(r.dg||[]).some(x=>/metal/i.test(x))||(r.ds||[]).some(x=>/metal/i.test(x));
+let slStat={best:0,games:0};try{slStat={...slStat,...JSON.parse(KV.getItem('vinylSlice')||'{}')}}catch(e){}
+let sl=null,slRaf=0,slFetching=false,slCol={hl:'#c6ff00',red:'#ff2e88',line2:'#3b3b3b',mono:'monospace'};const slImgs=new Map();
+function slPools(){const seen=new Set(),P={metal:[],holy:[],other:[]};
+  recs.forEach(r=>{const a=artKey(artName(r.artist));if(isVarious(a))return;const k=smKey(r);if(seen.has(k))return;seen.add(k);
+    (SL_HOLY.has(a)?P.holy:slMetal(r)?P.metal:P.other).push(r)});
+  // the rest: albums with a saved cover first, so the sky isn't all text cards
+  P.other=shuf(P.other.filter(r=>cov[ridOf(r)]?.u)).concat(shuf(P.other.filter(r=>!cov[ridOf(r)]?.u))).slice(0,120);
+  shuf(P.metal);shuf(P.holy);return P}
+function slImg(r){const rid=ridOf(r);if(slImgs.has(rid))return slImgs.get(rid);const c=cov[rid];if(!c||!c.u)return null;
+  const i=new Image();i.decoding='async';i.src=c.u;slImgs.set(rid,i);return i}
+// metal and holy covers you haven't browsed to yet are looked up in the background, about a second each
+async function slFetch(P){if(slFetching||!covOn()||navigator.onLine===false)return;slFetching=true;
+  for(const r of [...P.metal,...P.holy.slice(0,12)]){const rid=ridOf(r);if(haveCov(rid))continue;if(!$('#slc'))break;
+    try{const res=await findCover(r);cov[rid]=res||{n:Date.now()};saveCov()}catch(e){break}}
+  slFetching=false}
+function sliceHTML(){return `<div class="mapw vfit" id="slw"><canvas id="slc" aria-label="Slice: swipe across the metal album covers"></canvas><div class="slov" id="slov"></div></div>`}
+function slSize(){const c=$('#slc');if(!c)return;const d=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;
+  c.width=Math.round(w*d);c.height=Math.round(h*d);if(sl){sl.W=w;sl.H=h}}
+function slCard(){const el=$('#slov');if(!el)return;const P=sl?sl.P:slPools(),m=P.metal.length;
+  if(sl&&sl.over){const o=sl.over,nb=sl.score>0&&sl.score>=slStat.best&&sl.newBest;
+    el.innerHTML=`<div><p class="slk${o.holy?' bad':''}">${o.holy?'Sacrilege':'Game over'}</p>
+      <p class="slw">${o.holy?`You sliced ${esc(artName(o.r.artist))}<br>${esc(o.r.title)}`:o.why}</p>
+      <p class="sls">${sl.score.toLocaleString('sv-SE')}</p>
+      <p class="mute">${nb?'New best!':`Best ${slStat.best.toLocaleString('sv-SE')}`} · ${plur(sl.metal,'metal album')} sliced${sl.maxCombo>1?` · longest combo ${sl.maxCombo}`:''}</p>
+      <div class="slb"><button class="btn pri" data-slgo="1">Again</button>${sl.last?`<button class="btn" data-slrec="${esc(sl.last.id)}">Open ${esc(sl.last.title)}</button>`:''}</div></div>`;return}
+  el.innerHTML=`<div><p class="slk">Slice</p>
+    <p class="slw">Swipe across the <b>metal</b> covers.<br>Spare everything else, and never touch <b>Depeche Mode</b>, <b>Front 242</b> or <b>Nitzer Ebb</b>: they have a lime frame.</p>
+    <p class="mute">Metal +100, more for several in one swipe. Slicing another album or dropping a metal one costs a life; you have three.${slStat.best?` Best ${slStat.best.toLocaleString('sv-SE')}.`:''}</p>
+    ${m?`<div class="slb"><button class="btn pri" data-slgo="1">Start</button></div><p class="mute" style="font-size:11px">${plur(m,'metal album')} in your collection.</p>`:'<p class="mute">You have no metal records, so there is nothing to slice. Give a record the genre Metal to play.</p>'}</div>`}
+function slStart(){const c=$('#slc');if(!c)return;const P=sl?sl.P:slPools();if(!P.metal.length)return;
+  sl={P,items:[],fx:[],trail:[],ix:{},score:0,lives:3,t:0,next:.3,metal:0,maxCombo:0,last:null,over:null,stroke:null,W:c.clientWidth,H:c.clientHeight,lt:0};
+  slSize();$('#slov').innerHTML='';slFetch(P);if(!slRaf)slRaf=requestAnimationFrame(slTick)}
+function slEnd(why,r){if(sl.over)return;sl.over={holy:!!r,r,why};slStat.games++;sl.newBest=sl.score>slStat.best;if(sl.newBest)slStat.best=sl.score;
+  try{KV.setItem('vinylSlice',JSON.stringify(slStat))}catch(e){}
+  try{navigator.vibrate&&navigator.vibrate(r?[120,60,220]:200)}catch(e){}
+  setTimeout(slCard,r?700:400)}
+function slSpawn(){const {W,H}=sl,s=Math.max(56,Math.min(W,H)*.2),n=1+(Math.random()<Math.min(.6,.15+sl.t/60)?1:0)+(Math.random()<Math.min(.35,sl.t/120)?1:0);
+  for(let i=0;i<n;i++){const u=Math.random(),kind=u<.5?'metal':u<.66&&sl.P.holy.length?'holy':'other';
+    const pool=sl.P[kind].length?sl.P[kind]:sl.P.metal,j=sl.ix[kind]=((sl.ix[kind]??-1)+1)%pool.length,r=pool[j];
+    const g=H*1.5,apex=H*(.1+.32*Math.random()),x=W*(.12+.76*Math.random()),vy=-Math.sqrt(2*g*(H+s*.6-apex)),tUp=-vy/g,tx=W*(.2+.6*Math.random());
+    sl.items.push({r,kind:pool==sl.P[kind]?kind:'metal',x,y:H+s*.6,vx:(tx-x)/(tUp*2),vy,g,rot:(Math.random()-.5)*.8,vr:(Math.random()-.5)*2.4,s,img:slImg(r)})}}
+function slLabel(text,x,y,col){sl.fx.push({label:text,x,y,col,age:0})}
+function slCut(it,ang){sl.items.splice(sl.items.indexOf(it),1);const nx=-Math.sin(ang),ny=Math.cos(ang);
+  [1,-1].forEach(side=>sl.fx.push({...it,half:true,a:ang-it.rot,side,vx:it.vx+nx*side*140,vy:it.vy*.3+ny*side*140-60,vr:it.vr+side*3,age:0}));
+  if(it.kind=='metal'){const st=sl.stroke;st.hits++;const pts=100*st.hits;sl.score+=pts;sl.metal++;sl.last=it.r;sl.maxCombo=Math.max(sl.maxCombo,st.hits);
+    slLabel('+'+pts,it.x,it.y-it.s*.6,slCol.hl);try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}}
+  else if(it.kind=='holy'){slLabel('NO!',it.x,it.y-it.s*.6,slCol.red);slEnd('',it.r)}
+  else{sl.lives--;slLabel('NOT METAL',it.x,it.y-it.s*.6,slCol.red);try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}
+    if(sl.lives<=0)slEnd(`Three lives gone. The last one was ${artName(it.r.artist)}, ${it.r.title}.`)}}
+function slSwipe(x0,y0,x1,y1,dt){if(!sl||sl.over)return;const dx=x1-x0,dy=y1-y0,L=Math.hypot(dx,dy);if(L<2||L/Math.max(dt,1)<.25)return;
+  const ang=Math.atan2(dy,dx);
+  for(const it of sl.items.slice()){const t=Math.max(0,Math.min(1,((it.x-x0)*dx+(it.y-y0)*dy)/(L*L))),px=x0+dx*t,py=y0+dy*t;
+    if(Math.hypot(it.x-px,it.y-py)<it.s*.42)slCut(it,ang)}}
+function slCover(x,it){const s=it.s,h=s/2;x.save();x.translate(it.x,it.y);x.rotate(it.rot);
+  if(it.half){x.rotate(it.a);x.beginPath();x.rect(-s,it.side>0?0:-s,2*s,s);x.rotate(-it.a);x.clip()}
+  if(it.kind=='holy'){x.strokeStyle=slCol.hl;x.lineWidth=3;x.strokeRect(-h-6,-h-6,s+12,s+12)}
+  const im=it.img;if(im&&im.complete&&im.naturalWidth)x.drawImage(im,-h,-h,s,s);
+  else{let hs=0;for(const ch of it.r.artist)hs=(hs*31+ch.charCodeAt(0))%360;x.fillStyle=`hsl(${hs},35%,22%)`;x.fillRect(-h,-h,s,s);
+    x.fillStyle='#eee';x.textBaseline='top';const lines=[];[[artName(it.r.artist),'700'],[it.r.title,'400']].forEach(([t,wt])=>{x.font=`${wt} ${Math.round(s/8.5)}px ${slCol.mono}`;
+      let cur='';String(t).toUpperCase().split(/\s+/).forEach(wd=>{const tr=cur?cur+' '+wd:wd;if(x.measureText(tr).width>s-10&&cur){lines.push([cur,x.font]);cur=wd}else cur=tr});if(cur)lines.push([cur,x.font])});
+    lines.slice(0,6).forEach(([t,f],i)=>{x.font=f;x.fillText(t,-h+5,-h+5+i*s/7.5,s-10)})}
+  x.lineWidth=2;x.strokeStyle='#000';x.strokeRect(-h,-h,s,s);x.restore()}
+function slTick(now){const c=$('#slc');if(!c||!sl){slRaf=0;return}
+  const dt=Math.min(.05,sl.lt?(now-sl.lt)/1000:0);sl.lt=now;const {W,H}=sl,sp=1+Math.min(.7,sl.t/90),d=dt*sp;
+  if(!sl.over){sl.t+=dt;sl.next-=dt;if(sl.next<=0){slSpawn();sl.next=Math.max(.45,1-sl.t/90)*(.7+.6*Math.random())}}
+  sl.items.forEach(it=>{it.x+=it.vx*d;it.y+=it.vy*d;it.vy+=it.g*d;it.rot+=it.vr*d});
+  for(const it of sl.items.slice())if(it.vy>0&&it.y-it.s>H){sl.items.splice(sl.items.indexOf(it),1);
+    if(it.kind=='metal'&&!sl.over){sl.lives--;slLabel('MISSED',Math.max(40,Math.min(W-40,it.x)),H-30,slCol.red);try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}
+      if(sl.lives<=0)slEnd(`Three lives gone. ${artName(it.r.artist)}, ${it.r.title} fell through.`)}}
+  sl.fx.forEach(f=>{f.age+=dt;if(f.half){f.x+=f.vx*d;f.y+=f.vy*d;f.vy+=f.g*d;f.rot+=f.vr*d}else f.y-=30*dt});
+  sl.fx=sl.fx.filter(f=>f.half?f.y-f.s<H:f.age<.9);
+  const k=devicePixelRatio||1,x=c.getContext('2d');x.setTransform(k,0,0,k,0,0);x.clearRect(0,0,W,H);
+  sl.fx.filter(f=>f.half).forEach(f=>slCover(x,f));sl.items.forEach(it=>slCover(x,it));
+  // the blade: a lime trail of the last fifth of a second
+  const tr=sl.trail=sl.trail.filter(p=>now-p.t<180);
+  if(tr.length>1){x.lineCap='round';x.lineJoin='round';
+    for(let i=1;i<tr.length;i++){const f=1-(now-tr[i].t)/180;x.strokeStyle=slCol.hl;x.globalAlpha=Math.max(0,f);x.lineWidth=2+7*f;x.beginPath();x.moveTo(tr[i-1].x,tr[i-1].y);x.lineTo(tr[i].x,tr[i].y);x.stroke()}
+    x.globalAlpha=1}
+  const mono=slCol.mono;
+  sl.fx.filter(f=>!f.half).forEach(f=>{x.globalAlpha=Math.max(0,1-f.age/.9);x.fillStyle=f.col;x.font=`700 15px ${mono}`;x.textAlign='center';x.fillText(f.label,f.x,f.y)});
+  x.globalAlpha=1;x.textAlign='left';x.textBaseline='top';x.fillStyle=slCol.hl;x.font=`700 26px ${mono}`;x.fillText(sl.score.toLocaleString('sv-SE'),12,10);
+  for(let i=0;i<3;i++){const lx=W-14-i*18,on=i<sl.lives;x.strokeStyle=on?slCol.hl:slCol.line2;x.lineWidth=2;x.strokeRect(lx-12,14,12,12);if(on){x.fillStyle=slCol.hl;x.fillRect(lx-9,17,6,6)}}
+  if(sl.stroke&&sl.stroke.hits>1){x.textAlign='center';x.fillStyle=slCol.hl;x.font=`700 13px ${mono}`;x.fillText(`COMBO ×${sl.stroke.hits}`,W/2,16)}
+  // after the game, keep animating until the last pieces have fallen
+  if(sl.over&&!sl.items.length&&!sl.fx.length){slRaf=0;return}
+  slRaf=requestAnimationFrame(slTick)}
+function slMount(){const c=$('#slc');if(!c)return;
+  slCol={hl:cssVar('--hl'),red:cssVar('--red'),line2:cssVar('--line2'),mono:cssVar('--mono')||'monospace'};
+  // a round left half-way (another tab, another mode) isn't resumed: back here it's the start card again
+  if(sl&&!sl.over)sl=null;slSize();slCard();slFetch(sl?sl.P:slPools());
+  let last=null;
+  c.onpointerdown=e=>{if(!sl||sl.over)return;c.setPointerCapture(e.pointerId);const b=c.getBoundingClientRect();last={x:e.clientX-b.left,y:e.clientY-b.top,t:performance.now()};sl.stroke={hits:0};sl.trail=[last]};
+  c.onpointermove=e=>{if(!last||!sl)return;const b=c.getBoundingClientRect(),p={x:e.clientX-b.left,y:e.clientY-b.top,t:performance.now()};
+    slSwipe(last.x,last.y,p.x,p.y,p.t-last.t);sl.trail.push(p);last=p};
+  c.onpointerup=c.onpointercancel=()=>{last=null}}
 
 /* Explore → Artists → Cube: a map on the floor and time going up. Every artist with a home town is a dot above it, raised
    to the middle year of its records (original years where known), so busy cities grow towers. Colour is the genre
@@ -3627,6 +3670,8 @@ document.addEventListener('click',e=>{
   else if(d.gwan){wanderToggle()}
   else if(d.gmode){grMode=d.gmode;try{KV.setItem('vinylGraphMode',grMode)}catch(e){}render()}
   else if(d.cbmiss!=null){cbMiss=d.cbmiss=='1';const e=$('#cbinfo');cbInfo();if(e){e.scrollTop=0;e.classList.remove('min')}}
+  else if(d.slgo){slStart()}
+  else if(d.slrec){openRecSheet(d.slrec)}
   else if(d.qgo){grOpen(d.qgo)}
   else if(d.gn){$('#gq').value='';$('#gres').innerHTML='';gSearch(false);grGo(d.gn)}
   else if(d.gtr!=null){const i=+d.gtr,id=grTrail[i];grTrail=grTrail.slice(0,i);grGo(id)}
