@@ -532,7 +532,7 @@ label.ck input{width:20px;height:20px}
 })();
 </script>
 <script id="crate-main" type="text/x-crate">
-const APP_VERSION=108,APP_DATE='28 Nov 2026';
+const APP_VERSION=109,APP_DATE='28 Nov 2026';
 const COVER_CACHE='vinyl-covers-2'; // must match COVERS in sw.js
 const DEFAULT_LOCS=[
  {id:'kallax',name:'Kallax shelf',mode:'grid',cols:3,rows:4,cap:0,formats:['lp']},
@@ -1812,40 +1812,72 @@ const artState={run:false,stop:false,done:0,total:0,found:0,msg:''};
 let artT0=0;
 const artEta=left=>{const per=artState.run&&artState.done>=3?(Date.now()-artT0)/artState.done/1000:8,m=Math.round(left*per/60);
   return m<90?`about ${Math.max(1,m)} min`:`about ${Math.round(m/6)/10} hours`};
-// most-collected artists first; one not found is tried again after two months
+// most-collected artists first; one not found is tried again after two months, and once more with the better matching (lv 2)
+const ART_LV=2;
 function artTodo(){
-  return [...artGroups().values()].filter(o=>{const a=arts[o.k];return !a||(!a.m&&Date.now()-(a.n||0)>60*864e5)||(a.m&&!a.e)})
+  return [...artGroups().values()].filter(o=>{const a=arts[o.k];return !a||(!a.m&&((a.lv||0)<ART_LV||Date.now()-(a.n||0)>60*864e5))||(a.m&&!a.e)})
     .sort((a,b)=>b.rs.length-a.rs.length||a.k.localeCompare(b.k));
 }
 // special events only: festivals, benefits, tributes, award shows and the like, not every tour date
 const EVSPECIAL=/\b(aid|benefit|tribute|festival|fest|jubilee|telethon|olympic|eurovision|awards?|concert for)\b/i,EVBENEFIT=/\b(aid|benefit|tribute|telethon|concert for|jubilee)\b/i;
 // one name per festival: "Austin City Limits Music Festival 2019, Day 2: Honda Stage" → "Austin City Limits Music Festival 2019"
 const evName=s=>String(s||'').replace(/\s*[,:–-]\s*(day|dag|night|weekend|stage|part|evening|afternoon)\b.*$/i,'').replace(/\s*:\s*[^:]*\bstage\b.*$/i,'').replace(/\s*\((day|night)[^)]*\)\s*$/i,'').trim();
+// names compared loosely: MusicBrainz writes "Wu‐Tang Clan" and "The B‐52’s" with typographic hyphens and apostrophes,
+// and "The Count Basie Orchestra" where Discogs has "Count Basie Orchestra"
+const mbNk=s=>fold(artName(s)).replace(/&/g,' and ').replace(/[^\p{L}\p{N}]+/gu,' ').trim().replace(/^the /,'').replace(/ /g,'');
+// the first artist of a joint credit: "Eminem Featuring Dr. Dre", "Sibelius, Berliner Philharmoniker, Karajan", "A / B"
+const credFirst=s=>{const p=String(s||'').split(/\s+(?:feat\.?|featuring|ft\.?|vs\.?|versus|with|presents|meets|conducts|conducting|und|and|&|\+|\/|=|x|[-–—·•∙‧▪])\s+|\s*,\s+|\s+[·•∙‧▪]\s*/i)[0].trim();
+  return p&&mbNk(p)!=mbNk(s)?p:''};
 async function artLookup(it){
-  let id=arts[it.k]&&arts[it.k].m||null;
+  let id=arts[it.k]&&arts[it.k].m||null,joint=false;
+  const want=mbNk(it.name),first=credFirst(it.name),wantF=first?mbNk(first):'';
+  const same=x=>x&&(mbNk(x.name)==want||mbNk((x.artist||x).name)==want);
   const rs=it.rs.filter(r=>/^\d+$/.test(ridOf(r))).sort((a,b)=>!!mbRel[ridOf(b)]-!!mbRel[ridOf(a)]).slice(0,2);
+  // the credit on a MusicBrainz release that is this artist: the whole name, the only credit, or the first artist of a joint credit
+  const pick=ac=>{const h=ac.find(same);if(h)return [h.artist.id,false];if(ac.length==1&&!first)return [ac[0].artist.id,false];
+    const f=wantF&&ac.find(x=>mbNk(x.name)==wantF||mbNk(x.artist.name)==wantF);return f?[f.artist.id,true]:null};
   // through one of the artist's own releases linked to Discogs: certain, and cheap when the link is already known from covers
   const viaRelease=async only=>{for(const r of rs){if(only&&!mbRel[ridOf(r)])continue;
     const m=await mbRelease(ridOf(r));if(!m)continue;
-    const j=await mb(`release/${m}?inc=artist-credits`),ac=(j['artist-credit']||[]).filter(x=>x.artist);
-    const hit=ac.find(x=>artKey(x.name)==it.k||artKey(x.artist.name)==it.k)||(ac.length==1?ac[0]:null);
-    if(hit)return hit.artist.id}return null};
-  if(!id)id=await viaRelease(true);
-  // otherwise by name, taken only when exactly one artist has that name; when it's ambiguous, through a release after all
+    const j=await mb(`release/${m}?inc=artist-credits`),h=pick((j['artist-credit']||[]).filter(x=>x.artist));
+    if(h)return h}return null};
+  // by searching for one of the records by title and artist, when the Discogs release isn't linked on MusicBrainz
+  const viaSearch=async()=>{const seen=new Set();
+    for(const r of it.rs.filter(r=>tdTitle(r.title)&&!seen.has(tdTitle(r.title))&&seen.add(tdTitle(r.title))).slice(0,2)){
+      const q=`release:"${r.title.replace(/"/g,' ')}" AND artist:"${(first||it.name).replace(/"/g,' ')}"`;
+      const j=await mb(`release/?query=${encodeURIComponent(q)}&limit=5`);
+      for(const x of (j.releases||[]).filter(x=>(x.score||0)>=85&&tdTitle(x.title)==tdTitle(r.title))){
+        const ac=(x['artist-credit']||[]).filter(y=>y.artist),h=pick(ac);if(h)return h;
+        // one credit under a fuller name: "Di Leva" is Thomas Di Leva
+        if(ac.length==1&&!first&&want.length>=4&&mbNk(ac[0].artist.name).includes(want))return [ac[0].artist.id,false]}}
+    return null};
+  // by name: one artist with that name (or alias), or the clear best of several
+  const byName=async(nm,k)=>{
+    const j=await mb(`artist/?query=${encodeURIComponent('artist:"'+nm.replace(/"/g,' ')+'"')}&limit=8`);
+    const ex=(j.artists||[]).filter(x=>(x.score||0)>=90&&(mbNk(x.name)==k||(x.aliases||[]).some(a=>mbNk(a.name)==k)));
+    if(ex.length==1)return ex[0].id;
+    if(ex.length>1){const v=await vRel()||await vSea();if(v)return v;
+      // several with the name: the top one when it scores clearly higher than the rest
+      if((ex[0].score||0)>=98&&(ex[0].score||0)-(ex[1].score||0)>=3)return ex[0].id}
+    return null};
+  const once=f=>{let p=null;return()=>p||(p=f())},vRel=once(()=>viaRelease(false)),vSea=once(viaSearch);
+  const take=h=>{if(!h)return false;if(Array.isArray(h)){id=h[0];joint=h[1]}else id=h;return true};
+  if(!id)take(await viaRelease(true));
   if(!id&&!(arts[it.k]&&arts[it.k].m)){
-    const j=await mb(`artist/?query=${encodeURIComponent('artist:"'+it.name.replace(/"/g,' ')+'"')}&limit=5`);
-    const ex=(j.artists||[]).filter(x=>(x.score||0)>=95&&artKey(x.name)==it.k);
-    if(ex.length==1)id=ex[0].id;else if(ex.length>1)id=await viaRelease(false);
+    take(await byName(it.name,want))||take(await vRel())||take(await vSea())||
+      (wantF&&wantF.length>1&&take(await byName(first,wantF))&&(joint=true));
   }
-  if(!id)return {m:0};
+  if(!id)return {m:0,lv:ART_LV};
   const a=await mb(`artist/${id}?inc=artist-rels+event-rels+url-rels`),ar=x=>x&&x.id?[x.id,x.name,x.type||'']:0,seen=new Set();
+  // a joint credit only borrows its first artist's place; that artist's members and events stay with the artist's own node
+  if(joint)return {m:id,j:1,t:'',a:ar(a.area),b:ar(a['begin-area']),r:[],ev:[],wq:'',e:1,lv:ART_LV};
   const r=(a.relations||[]).filter(x=>x.artist&&AREL[x.type]).map(x=>[AREL[x.type]+(x.direction=='backward'?'<':'>'),x.artist.id,x.artist.name])
     .filter(x=>{const k=x[0]+x[1];if(seen.has(k))return false;seen.add(k);return true});
   // events: [id, name, type, year]; the Wikidata id, for "participant in" (Live Aid and the like)
   const ev=[],evs=new Set();(a.relations||[]).filter(x=>x.event&&x.event.name).forEach(x=>{const e=x.event;if(evs.has(e.id))return;
     if(/\btour\b|\s(at|@)\s/i.test(e.name)||(e.type!='Festival'&&e.type!='Award ceremony'&&!EVSPECIAL.test(e.name)))return;evs.add(e.id);ev.push([e.id,e.name,e.type||'',((e['life-span']||{}).begin||'').slice(0,4)])});
   const wd=(a.relations||[]).find(x=>x.type=='wikidata'&&x.url),wq=wd?wd.url.resource.split('/').pop():'';
-  return {m:id,t:a.type=='Group'?'G':a.type=='Person'?'P':'',a:ar(a.area),b:ar(a['begin-area']),r,ev:ev.slice(0,40),wq,e:1};
+  return {m:id,t:a.type=='Group'?'G':a.type=='Person'?'P':'',a:ar(a.area),b:ar(a['begin-area']),r,ev:ev.slice(0,40),wq,e:1,lv:ART_LV};
 }
 const artText=()=>{const g=artGroups(),tot=g.size;let done=0,found=0;g.forEach((o,k)=>{if(arts[k]){done++;if(arts[k].m)found++}});
   const left=artTodo().length;
@@ -2704,9 +2736,9 @@ function cbData(){const key=grKey()+':'+plcVer+':'+Object.keys(arts).length;if(c
     let f=CB_FAM.findIndex(x=>x[1].test(gen));if(f<0)f=8;
     const [lat,lon]=plc.wd[at].ll;
     pts.push({k:o.k,name:o.name,c:o.rs.length,yr:ys[ys.length>>1],y0:ys[0],y1:ys[ys.length-1],f,gen,q:at,pl:plc.wd[at].n,lat,lon})});
-  const far=pts.length;for(let i=pts.length-1;i>=0;i--){const p=pts[i];if(p.lon<CB_BOX.w||p.lon>CB_BOX.e||p.lat<CB_BOX.s||p.lat>CB_BOX.n)pts.splice(i,1)}
+  const far=pts.length,outK=new Map();for(let i=pts.length-1;i>=0;i--){const p=pts[i];if(p.lon<CB_BOX.w||p.lon>CB_BOX.e||p.lat<CB_BOX.s||p.lat>CB_BOX.n){outK.set(p.k,p.pl);pts.splice(i,1)}}
   const out=far-pts.length;
-  if(!pts.length)return cbCache={key,pts,tot,out,cities:[],y0:1960,y1:2020};
+  if(!pts.length)return cbCache={key,pts,tot,out,outK,cities:[],y0:1960,y1:2020};
   // the floor covers only where your artists come from: west to east and south to north each stretched to fill it, so
   // the two run at different scales and the empty oceans and poles around them are cropped away; north is away from you
   const xs=pts.map(p=>p.lon),ys=pts.map(p=>p.lat),x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...ys),z1=Math.max(...ys),
@@ -2718,7 +2750,7 @@ function cbData(){const key=grKey()+':'+plcVer+':'+Object.keys(arts).length;if(c
     l.forEach((p,j)=>{const an=j*2.39996,r=.0045*Math.sqrt(j);p.x=bx+Math.cos(an)*r;p.z=bz+Math.sin(an)*r;p.h=(p.yr-yA)/(yB-yA)*.8});
     cities.push({name:l[0].pl,n:l.length,x:bx,z:bz})});
   cities.sort((a,b)=>b.n-a.n);
-  return cbCache={key,pts,tot,out,cities,y0:yA,y1:yB}}
+  return cbCache={key,pts,tot,out,outK,cities,y0:yA,y1:yB}}
 function cbP(x,y,z,W,H){x-=cbV.cx;z-=cbV.cz;y-=cbV.cy;const c=Math.cos(cbV.yaw),s=Math.sin(cbV.yaw),X=x*c+z*s,Z=-x*s+z*c,cp=Math.cos(cbV.pit),sp=Math.sin(cbV.pit),
   Y=y*cp+Z*sp,Z2=Z*cp-y*sp,k=Math.min(W,H)*.6*cbV.z,f=2.2/(2.2+Z2);return [W/2+X*k*f,H*.42-Y*k*f,Z2,f]}
 const cbColOf=f=>f<8&&cbCol.fam?cbCol.fam[f]:cbCol.mute;
@@ -2765,12 +2797,30 @@ function cbTick(){cbRaf=0;if(cbV.turn)cbV.ty+=.0025;const e=(a,b)=>a+(b-a)*.12;
 function cubeHTML(){return `<div class="mapw vfit" id="cbw"><canvas id="cbc" aria-label="Your artists in a cube: a map on the floor, the year going up"></canvas>
     <div class="mzb"><button class="fx" data-cbz="1" aria-label="Zoom in">+</button><button class="fx" data-cbz="-1" aria-label="Zoom out">−</button><button class="fx cbvw" id="cbvw" aria-label="Change the view">${CB_VIEWS[cbV.vi][0]}</button></div>
     <div class="ginfo vov" id="cbinfo"></div></div>`}
+// everyone who isn't on the floor, with the reason, most records first
+let cbMiss=false;
+const CB_WHY=[['far','Farther away','From outside North America and Europe.'],['nf','Not found on MusicBrainz','Fetch artist connections tries these again with looser name matching.'],
+  ['nl','Not looked up yet','Data → Lookups → Artist connections.'],['np','No home town','MusicBrainz knows the artist but not where they are from.'],
+  ['nm','Home town not on the map yet','Waiting for its coordinates: Data → Lookups → Places and events.'],['ny','No release year','None of their records has a year.']];
+function cbMissing(){const D=cbData(),on=new Set(D.pts.map(p=>p.k)),out={};CB_WHY.forEach(w=>out[w[0]]=[]);
+  artGroups().forEach(o=>{if(isVarious(o.k)||on.has(o.k))return;const a=arts[o.k];let w,pl='';
+    if(D.outK&&D.outK.has(o.k)){w='far';pl=D.outK.get(o.k)}else if(!a)w='nl';else if(!a.m)w='nf';else{const q=artPlace(o.k);
+      if(!q)w='np';else if(!plcChain(q).ch.some(x=>plc.wd[x]&&plc.wd[x].ll)){w='nm';pl=(plc.wd[q]||{}).n||''}else w='ny'}
+    out[w].push({k:o.k,name:o.name,c:o.rs.length,pl})});
+  Object.values(out).forEach(a=>a.sort((x,y)=>y.c-x.c||x.name.localeCompare(y.name)));return out}
+function cbMissHTML(){const m=cbMissing(),n=Object.values(m).reduce((s,a)=>s+a.length,0);
+  return `<b>Not on the map</b><p class="mute" style="margin:4px 0 0">${plur(n,'artist')}, most records first. Tap one to open it in the graph.</p>`+
+    CB_WHY.filter(w=>m[w[0]].length).map(([k,t,d])=>`<label style="margin-top:12px">${t} · ${m[k].length}</label><p class="mute" style="margin:2px 0 0;font-size:12px">${d}</p>
+      <div class="mlist">${m[k].slice(0,60).map(a=>`<button data-qgo="a:${esc(a.k)}"><span>${esc(a.name)}${a.pl?` <em>${esc(a.pl)}</em>`:''}</span><em>${a.c}</em></button>`).join('')}${m[k].length>60?`<p class="mute">And ${m[k].length-60} more.</p>`:''}</div>`).join('')+
+    `<button class="btn" data-cbmiss="0" style="margin-top:10px">‹ Back to the map</button>`}
 function cbInfo(){const el=$('#cbinfo');if(!el)return;const D=cbData();
+  if(cbMiss&&!cbSel){el.innerHTML=cbMissHTML();return}
   const s=cbSel&&D.pts.find(p=>p.k==cbSel);
   if(!s){const fam=[...new Set(D.pts.map(p=>p.f))].sort((a,b)=>a-b);
     el.innerHTML=`<b>Map and time</b><p class="mute" style="margin:4px 0 0">${D.pts.length} of ${plur(D.tot,'artist')} placed. The floor is North America and Europe, cropped to where your artists are from; the year goes up.${D.out?` ${plur(D.out,'artist')} from farther away ${D.out==1?'is':'are'} left out.`:''} Bigger dots, more records.</p>`+
       (D.pts.length<D.tot*.6?`<p class="mute" style="margin:4px 0 0">The rest need their home town: Data → Lookups, artist connections and places.</p>`:'')+
-      `<p class="cbleg">${fam.map(f=>`<span><i style="background:${cbColOf(f)}"></i>${f<8?CB_FAM[f][0]:'Other'}</span>`).join('')}</p>`;return}
+      `<p class="cbleg">${fam.map(f=>`<span><i style="background:${cbColOf(f)}"></i>${f<8?CB_FAM[f][0]:'Other'}</span>`).join('')}</p>`+
+      (D.tot>D.pts.length?`<button class="btn" data-cbmiss="1">Not on the map · ${D.tot-D.pts.length} ›</button>`:'');return}
     el.innerHTML=`<b>${esc(s.name)}</b><p class="mute" style="margin:4px 0 0">${esc(s.pl)} · ${s.y0==s.y1?s.y0:`${s.y0}–${s.y1}`} · ${esc(s.gen||'no genre')} · ${plur(s.c,'record')}</p><button class="btn" data-qgo="a:${esc(s.k)}">Open in the graph</button>`}
 function cbMount(){const c=$('#cbc');if(!c)return;
   cbCol={fam:CB_FAM.map(f=>cbTone(f[2])),ink:cssVar('--ink'),mute:cssVar('--mute'),line:cssVar('--line'),line2:cssVar('--line2'),hl:cssVar('--hl'),mono:cssVar('--mono')||'monospace'};
@@ -2939,7 +2989,7 @@ function lkStats(){
       more:`Your Discogs export leaves out the speed. It's filled in where the format makes it clear (LP 33⅓, 7" 45, shellac 78); this looks up the rest, records with an unclear speed first. Records without a genre get the first Discogs genre. About 24 releases a minute; it keeps going where it left off and sends each record's Discogs number to Discogs.`},
     {id:'ar',name:'Artist connections',done:ad,total:g.size,unit:'artists',sec:8,st:artState,run:artRun,prog:'arprog',btn:'arb',label:'Fetch artist connections',text:artText,
       what:'Band members, groups, where artists come from, and the festivals and benefit concerts they played, for the Artists graph.',
-      more:`Looked up on MusicBrainz, most-collected artists first, at roughly an artist every five to ten seconds; it keeps going where it left off. An artist is found through one of your releases when it's linked to Discogs, otherwise by name, and only when exactly one artist has that name. This sends Discogs numbers and artist names to MusicBrainz.`},
+      more:`Looked up on MusicBrainz, most-collected artists first, at roughly an artist every five to ten seconds; it keeps going where it left off. An artist is found through one of your releases when it's linked to Discogs, otherwise by name (ignoring hyphens, apostrophes, a leading "The" and other spellings MusicBrainz knows) or by searching for one of your records. A joint credit such as "Eminem Featuring Dr. Dre" or a conductor with an orchestra takes its first artist's home town. Artists not found before version 109 get one more try. This sends Discogs numbers, artist names and album titles to MusicBrainz.`},
     {id:'pl',name:'Places and events',done:pd,total:pa.length,unit:'places',sec:.5,st:null,prog:'plprog',btn:'plb',label:'Connect places and events',text:plcText,dep:'Runs by itself after artist connections',
       what:'Which region, state and country each place is in (Amityville is on Long Island, in New York), and what artists took part in, such as Live Aid.',
       more:`From Wikidata, a minute or so at a time. It sends only place and artist ids to Wikidata.`},
@@ -3576,6 +3626,7 @@ document.addEventListener('click',e=>{
   else if(d.mlay){mapLayer=d.mlay;mapSel=null;mapView=null;mapSave();render()}
   else if(d.gwan){wanderToggle()}
   else if(d.gmode){grMode=d.gmode;try{KV.setItem('vinylGraphMode',grMode)}catch(e){}render()}
+  else if(d.cbmiss!=null){cbMiss=d.cbmiss=='1';const e=$('#cbinfo');cbInfo();if(e){e.scrollTop=0;e.classList.remove('min')}}
   else if(d.qgo){grOpen(d.qgo)}
   else if(d.gn){$('#gq').value='';$('#gres').innerHTML='';gSearch(false);grGo(d.gn)}
   else if(d.gtr!=null){const i=+d.gtr,id=grTrail[i];grTrail=grTrail.slice(0,i);grGo(id)}
