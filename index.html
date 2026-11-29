@@ -121,7 +121,7 @@ input[type=checkbox]{accent-color:var(--y)}
 .qcards{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:10px;min-height:300px}
 .qcard{display:flex;flex-direction:column;align-items:flex-start;min-width:0;padding:14px;background:var(--ink);color:var(--bg);border:0;text-align:left;font-family:var(--sans,system-ui),system-ui,sans-serif;transition:transform .1s}
 .qcard:active{transform:scale(.97)}.qcard.qblank{opacity:.18}
-#tlz,#lgz{margin-top:14px}.tlhd{display:flex;justify-content:space-between;margin:8px 0 6px;color:var(--mute);font:600 11px/1 var(--mono);text-transform:uppercase;letter-spacing:.1em}
+#tlz,#lgz,#tmz{margin-top:14px}.tlhd{display:flex;justify-content:space-between;margin:8px 0 6px;color:var(--mute);font:600 11px/1 var(--mono);text-transform:uppercase;letter-spacing:.1em}
 .tlb{position:relative;width:100%;max-width:420px;margin:0 auto;aspect-ratio:1;background:var(--bg);border:2px solid var(--line2);border-top-color:var(--hl);touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
 .tlt{position:absolute;width:25%;height:25%;background-size:400% 400%;box-shadow:inset 0 0 0 1px var(--bg);transition:left .12s,top .12s,box-shadow .4s}
 .tlt.e{opacity:0;transition:opacity .5s}.tlb.done .tlt{box-shadow:none}.tlb.done .tlt.e{opacity:1}
@@ -134,6 +134,18 @@ input[type=checkbox]{accent-color:var(--y)}
 .lga span{font:600 11px/1 var(--mono);color:var(--mute)}.lga.no{border-color:var(--red);color:var(--red);opacity:.6}.lga.ok{border-color:var(--hl);color:var(--hl-t)}
 .lgr{display:flex;flex-direction:column;gap:6px;margin:8px 0 0}.lgr button{display:flex;gap:10px;align-items:center;padding:0;background:none;border:0;color:var(--ink);text-align:left;font:500 13px/1.25 system-ui,-apple-system,sans-serif}
 .lgr i{width:40px;height:40px;flex:none;background:var(--line2) center/cover}.lgr em{display:block;font-style:normal;color:var(--mute);font-size:12px}
+.tmcur{position:sticky;top:0;z-index:2;display:flex;gap:12px;align-items:center;margin:0 0 10px;padding:10px;background:var(--bg);border:2px solid var(--hl)}
+.tmcur i{width:64px;height:64px;flex:none;background:var(--line2) center/cover}.tmcur b{display:block;font:700 15px/1.2 system-ui,-apple-system,sans-serif}.tmcur em{display:block;font-style:normal;color:var(--mute);font-size:13px}
+.tmcur small{display:block;margin-top:4px;color:var(--hl-t);font:600 11px/1.2 var(--mono);text-transform:uppercase;letter-spacing:.08em}
+.tmres{margin:0 0 8px;font:600 12px/1.3 var(--mono)}.tmres.ok{color:var(--hl-t)}.tmres.no{color:var(--red)}
+.tmax{display:flex;align-items:center;gap:6px;margin:4px 0;color:var(--mute);font:700 11px/1 var(--mono);text-transform:uppercase;letter-spacing:.14em}.tmax::after{content:"";flex:1;border-top:1px solid var(--line2)}
+.tml{position:relative;padding-left:14px;border-left:2px solid var(--line2)}
+.tmi{display:flex;gap:10px;align-items:center;width:100%;padding:4px 0;background:none;border:0;color:var(--ink);text-align:left;font:500 13px/1.25 system-ui,-apple-system,sans-serif}
+.tmi .y{width:40px;flex:none;color:var(--hl-t);font:700 13px/1 var(--mono)}.tmi.no .y{color:var(--red)}.tmi.new{animation:tmf 1.2s}
+@keyframes tmf{from{background:var(--line2)}to{background:none}}
+.tmi i{width:36px;height:36px;flex:none;background:var(--line2) center/cover}.tmi em{display:block;font-style:normal;color:var(--mute);font-size:12px}
+.tmg{display:block;width:100%;margin:3px 0;padding:8px;background:none;border:1px dashed var(--mute);color:var(--mute);font:600 11px/1.2 var(--mono);text-transform:uppercase;letter-spacing:.06em}
+.tmg:active{border-color:var(--hl);color:var(--hl-t)}
 .tlok{margin:8px 0 0;color:var(--hl-t);font:600 12px/1.3 var(--mono)}
 .qcard svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:1.8;flex:none}.qcard svg .f{fill:currentColor;stroke:none}.qcard svg rect.f{stroke:none}
 .qcard>b{margin-top:12px;font:700 19px/1.15 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:-.01em}
@@ -552,7 +564,7 @@ label.ck input{width:20px;height:20px}
 })();
 </script>
 <script id="crate-main" type="text/x-crate">
-const APP_VERSION=116,APP_DATE='29 Nov 2026';
+const APP_VERSION=117,APP_DATE='29 Nov 2026';
 const COVER_CACHE='vinyl-covers-2'; // must match COVERS in sw.js
 const DEFAULT_LOCS=[
  {id:'kallax',name:'Kallax shelf',mode:'grid',cols:3,rows:4,cap:0,formats:['lp']},
@@ -1232,7 +1244,7 @@ const themeNow=()=>document.documentElement.dataset.theme||(matchMedia('(prefers
   h.addEventListener('click',e=>{if(!e.target.closest('.ja'))return;if(held){held=false;return}themeSet(themeNow()=='light'?'dark':'light')});
   h.addEventListener('contextmenu',e=>{if(e.target.closest('.ja'))e.preventDefault()})}
 {const t=document.documentElement.dataset.theme;if(t){const c=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();document.querySelectorAll('meta[name=theme-color]').forEach(m=>m.content=c)}}
-/* the phone's back button steps back through pages (the bottom tabs, Explore's tabs, Graph or Quiz) instead of closing the app.
+/* the phone's back button steps back through pages (the bottom tabs, Explore's tabs, Lab's pages and games) instead of closing the app.
    Each page change adds a step; at the first page, one back press asks, and a second one within a few seconds closes the app */
 let navKeyLast=null,navRestoring=false,exitArmed=false;
 const navState=()=>({v:view,ex:exTab,gm:grMode});
@@ -2658,8 +2670,8 @@ function cqDraw(){const b=$('#qz');if(!b)return;const back=`<button class="qback
 const EXI={"pick": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"4\" y=\"4\" width=\"16\" height=\"16\"/><circle cx=\"9\" cy=\"9\" r=\"1\"/><circle cx=\"15\" cy=\"15\" r=\"1\"/><circle cx=\"15\" cy=\"9\" r=\"1\"/><circle cx=\"9\" cy=\"15\" r=\"1\"/></svg>", "heard": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 9h4l5-4v14l-5-4H4z\"/><path d=\"M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11\"/></svg>", "stats": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 20V12M10 20V5M15 20V9M20 20v-6\"/></svg>", "timeline": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M12 7v5l3.5 2.5\"/></svg>", "live": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z\"/><path d=\"M14 8v8\" stroke-dasharray=\"2 2\"/></svg>", "graph": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9 3h6M10 3v6.5L4.5 19a1.3 1.3 0 0 0 1.1 2h12.8a1.3 1.3 0 0 0 1.1-2L14 9.5V3\"/><path d=\"M7 15h10\"/></svg>"},GMI={"knowledge": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 6.5C10 5 7 4.5 3 5v13c4-.5 7 0 9 1.5 2-1.5 5-2 9-1.5V5c-4-.5-7 0-9 1.5zM12 6.5v13\"/></svg>", "games": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"2\" y=\"7\" width=\"20\" height=\"10\"/><path d=\"M7 9.5v5M4.5 12h5\"/><circle cx=\"15\" cy=\"11\" r=\".9\"/><circle cx=\"18\" cy=\"13.5\" r=\".9\"/></svg>", "graph": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"3\"/><circle cx=\"4\" cy=\"5\" r=\"1.8\"/><circle cx=\"20\" cy=\"5\" r=\"1.8\"/><circle cx=\"12\" cy=\"21\" r=\"1.8\"/><path d=\"M10 10L5 6M14 10l5-4M12 15v4\"/></svg>", "slice": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 20L16 8l3-4-4 3L3 19z\"/><path d=\"M14 14l2 2M17 11l2 2\"/></svg>", "map": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 21s-7-6.5-7-11a7 7 0 0 1 14 0c0 4.5-7 11-7 11z\"/><circle cx=\"12\" cy=\"10\" r=\"2.5\"/></svg>", "cube": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3l8 4.5v9L12 21l-8-4.5v-9z\"/><path d=\"M4 7.5l8 4.5 8-4.5M12 12v9\"/></svg>", "quiz": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\"/><path d=\"M9 9a3 3 0 1 1 4 2.8c-.7.3-1 .9-1 1.7V15\"/><circle cx=\"12\" cy=\"18.5\" r=\".6\"/></svg>"};
 const SR_IC=`<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/></svg>`,X_IC=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>`;
 function artistsHTML(){
-  return `<div class="seg gmode icseg" role="tablist">${['knowledge','games','quiz'].map(k=>{const t=k[0].toUpperCase()+k.slice(1),on=grMode==k||(k=='games'&&(grMode=='slice'||grMode=='tiles'||grMode=='logos'))||(k=='knowledge'&&['graph','map','cube'].includes(grMode));return `<button class="${on?'on':''}" data-gmode="${k}" role="tab" aria-selected="${on}" aria-label="${t}" title="${t}">${GMI[k]}${on?`<span>${t}</span>`:''}</button>`}).join('')}</div>`+
-    (grMode=='quiz'?'<div id="qz"></div>':grMode=='knowledge'?'<div id="knz"></div>':grMode=='games'?'<div id="gmz"></div>':grMode=='tiles'?'<div id="tlz"></div>':grMode=='logos'?'<div id="lgz"></div>':grMode=='map'?mapHTML():grMode=='cube'?cubeHTML():grMode=='slice'?sliceHTML():graphHTML());
+  return `<div class="seg gmode icseg" role="tablist">${['knowledge','games','quiz'].map(k=>{const t=k[0].toUpperCase()+k.slice(1),on=grMode==k||(k=='games'&&['slice','tiles','logos','tline'].includes(grMode))||(k=='knowledge'&&['graph','map','cube'].includes(grMode));return `<button class="${on?'on':''}" data-gmode="${k}" role="tab" aria-selected="${on}" aria-label="${t}" title="${t}">${GMI[k]}${on?`<span>${t}</span>`:''}</button>`}).join('')}</div>`+
+    (grMode=='quiz'?'<div id="qz"></div>':grMode=='knowledge'?'<div id="knz"></div>':grMode=='games'?'<div id="gmz"></div>':grMode=='tiles'?'<div id="tlz"></div>':grMode=='logos'?'<div id="lgz"></div>':grMode=='tline'?'<div id="tmz"></div>':grMode=='map'?mapHTML():grMode=='cube'?cubeHTML():grMode=='slice'?sliceHTML():graphHTML());
 }
 /* Graph, Map, Cube and Slice fill the screen down to the tab bar, so the page itself never scrolls; their info panel sits
    inside the box (under the graph, over the map and the sky). Tapping a panel's title folds it to one line */
@@ -2671,7 +2683,7 @@ function vWire(){document.querySelectorAll('.vinfo,.vov').forEach(el=>{el.classL
   const kb=$('#gkeyb'),kc=$('#gkeyc');if(kb&&kc){const ks=h=>{kc.hidden=h;kb.setAttribute('aria-expanded',!h);kb.classList.toggle('on',!h)};kb.onclick=e=>{e.stopPropagation();ks(!kc.hidden)};$('#gbox').addEventListener('pointerdown',e=>{if(!kc.hidden&&!e.target.closest('#gkeyc,#gkeyb'))ks(true)});}
   const gr=$('#gres');if(gr&&window.ResizeObserver){const ro=new ResizeObserver(()=>vFit());ro.observe(gr)}}
 addEventListener('resize',()=>{if(!$('.vfit'))return;vFit();if($('#slc'))slSize();if($('#msvg'))mapApply();if($('#cbc'))cbKick()});
-function artistsMount(){vFit();vWire();if(wanderT&&grMode!='graph')wanderStop();if(grMode=='quiz')qzDraw();else if(grMode=='knowledge')knDraw();else if(grMode=='games')gmDraw();else if(grMode=='tiles')tlDraw();else if(grMode=='logos')lgDraw();else if(grMode=='map')mapMount();else if(grMode=='slice')slMount();else if(grMode=='cube')cbMount();else grMount()}
+function artistsMount(){vFit();vWire();if(wanderT&&grMode!='graph')wanderStop();if(grMode=='quiz')qzDraw();else if(grMode=='knowledge')knDraw();else if(grMode=='games')gmDraw();else if(grMode=='tiles')tlDraw();else if(grMode=='logos')lgDraw();else if(grMode=='tline')tmDraw();else if(grMode=='map')mapMount();else if(grMode=='slice')slMount();else if(grMode=='cube')cbMount();else grMount()}
 
 /* Explore → Lab → Knowledge: Graph, Map and Cube as cards, like Games and Quiz; the fourth is kept for later */
 function knDraw(){const b=$('#knz');if(!b)return;
@@ -2683,12 +2695,51 @@ function knDraw(){const b=$('#knz');if(!b)return;
   b.querySelectorAll('[data-kn]').forEach(e=>e.onclick=()=>{grMode=e.dataset.kn;try{KV.setItem('vinylGraphMode','knowledge')}catch(x){}render()})}
 /* Explore → Lab → Games: four cards like the Quiz page. Slice is the first; the other three are kept for later games */
 function gmDraw(){const b=$('#gmz');if(!b)return;
-  b.innerHTML=`<div class="qcards"><button class="qcard" id="gslice"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20L16 8l3-4-4 3L3 19z"/><path d="M14 14l2 2M17 11l2 2"/></svg><b>Slice</b><span class="qd">Cut selection B, spare A.</span><span class="qf"><span>${slStat.best?`Best ${slStat.best.toLocaleString('sv-SE')}`:'New'}</span><span class="qgo">›</span></span></button><button class="qcard" id="gtiles"><svg viewBox="0 0 30 30" aria-hidden="true">${[...Array(16).keys()].map(i=>i==10?`<rect x="16.5" y="16.5" width="5" height="5"/>`:`<rect x="${2.5+(i%4)*7}" y="${2.5+Math.floor(i/4)*7}" width="5" height="5" class="f"/>`).join('')}</svg><b>Tiles</b><span class="qd">Slide a cover back together.</span><span class="qf"><span>${tlStat.solved?`Best ${tlStat.bestMv} moves`:'New'}</span><span class="qgo">›</span></span></button><button class="qcard" id="glogos"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><circle cx="12" cy="12" r=".7" class="f"/></svg><b>Label logos</b><span class="qd">Name the label from its logo.</span><span class="qf"><span>${lgStat.best?`Best ${lgStat.best}/20`:'New'}</span><span class="qgo">›</span></span></button><div class="qcard qblank" aria-hidden="true"></div></div>`;
+  b.innerHTML=`<div class="qcards"><button class="qcard" id="gslice"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20L16 8l3-4-4 3L3 19z"/><path d="M14 14l2 2M17 11l2 2"/></svg><b>Slice</b><span class="qd">Cut selection B, spare A.</span><span class="qf"><span>${slStat.best?`Best ${slStat.best.toLocaleString('sv-SE')}`:'New'}</span><span class="qgo">›</span></span></button><button class="qcard" id="gtiles"><svg viewBox="0 0 30 30" aria-hidden="true">${[...Array(16).keys()].map(i=>i==10?`<rect x="16.5" y="16.5" width="5" height="5"/>`:`<rect x="${2.5+(i%4)*7}" y="${2.5+Math.floor(i/4)*7}" width="5" height="5" class="f"/>`).join('')}</svg><b>Tiles</b><span class="qd">Slide a cover back together.</span><span class="qf"><span>${tlStat.solved?`Best ${tlStat.bestMv} moves`:'New'}</span><span class="qgo">›</span></span></button><button class="qcard" id="glogos"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><circle cx="12" cy="12" r=".7" class="f"/></svg><b>Label logos</b><span class="qd">Name the label from its logo.</span><span class="qf"><span>${lgStat.best?`Best ${lgStat.best}/20`:'New'}</span><span class="qgo">›</span></span></button><button class="qcard" id="gtline"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20"/><rect x="3" y="4" width="6" height="6"/><rect x="15" y="14" width="6" height="6"/><path d="M9 7h3M12 17h3M9.5 21.5L12 23l2.5-1.5"/></svg><b>Timeline</b><span class="qd">Put covers in release order.</span><span class="qf"><span>${tmStat.best?`Best ${tmStat.best}`:'New'}</span><span class="qgo">›</span></span></button></div>`;
   const g=b.querySelector('.qcards'),top=g.getBoundingClientRect().top+scrollY,pb=parseFloat(getComputedStyle(document.body).paddingBottom)||0;
   g.style.height=Math.max(300,innerHeight-top-pb)+'px';
   $('#gslice').onclick=()=>{grMode='slice';try{KV.setItem('vinylGraphMode','games')}catch(e){}render()};
   $('#gtiles').onclick=()=>{grMode='tiles';try{KV.setItem('vinylGraphMode','games')}catch(e){}render()};
-  $('#glogos').onclick=()=>{grMode='logos';lg=null;try{KV.setItem('vinylGraphMode','games')}catch(e){}render()}}
+  $('#glogos').onclick=()=>{grMode='logos';lg=null;try{KV.setItem('vinylGraphMode','games')}catch(e){}render()};
+  $('#gtline').onclick=()=>{grMode='tline';try{KV.setItem('vinylGraphMode','games')}catch(e){}render()}}
+/* Explore → Lab → Games → Timeline: build a timeline one album at a time. One album starts it; each new one, shown at the
+   top, goes in the gap you tap. Newest is at the top and oldest at the bottom, as on the Timeline tab, said by the axis
+   labels and by every gap ("Between 1983 and 1968"). The album then takes its true place either way; a wrong place costs one of three lives.
+   Albums from the same year are right on either side. Only albums with a looked-up original year take part (a reissue's
+   pressing year would make it unfair); ones with a saved cover come first. A game in progress stays if you leave */
+let tmStat={best:0,games:0};try{Object.assign(tmStat,JSON.parse(KV.getItem('vinylTimeline')||'{}'))}catch(e){}
+let tm=null;
+const tmY=r=>+origY(r);
+function tmStart(){const seen=new Set(),pool=[];recs.forEach(r=>{if(!origY(r)||isVarious(artKey(artName(r.artist))))return;const k=smKey(r);if(seen.has(k))return;seen.add(k);pool.push(r)});
+  if(pool.length<10){tm={fail:`Timeline needs at least ten albums with an original year; you have ${pool.length}. Look them up in Data → Lookups (original years).`};return}
+  const deck=[...shuf(pool.filter(r=>cov[ridOf(r)]?.u)),...shuf(pool.filter(r=>!cov[ridOf(r)]?.u))].slice(0,80);
+  tm={deck,placed:[deck[0]],i:1,miss:0,right:0,last:null,done:false};tmStat.games++;tmSave()}
+const tmSave=()=>{try{KV.setItem('vinylTimeline',JSON.stringify(tmStat))}catch(e){}};
+const tmCov=r=>{const c=cov[ridOf(r)];return c&&c.u?` style="background-image:url(${esc(c.u)})"`:''};
+// what a gap means, in words: newer than the first, between two, older than the last
+function tmGap(k){const p=tm.placed,a=p[k-1],b=p[k];
+  if(!a)return `Newer than ${tmY(b)}`;if(!b)return `Older than ${tmY(a)}`;const x=tmY(a),y=tmY(b);return x==y?`Also ${x}`:`Between ${x} and ${y}`}
+function tmPlace(k){if(tm.done)return;const r=tm.deck[tm.i],y=tmY(r),p=tm.placed;
+  const ok=(k==0||tmY(p[k-1])>=y)&&(k==p.length||tmY(p[k])<=y);
+  p.push(r);p.sort((a,b)=>tmY(b)-tmY(a));tm.i++;if(ok)tm.right++;else tm.miss++;tm.last={r,ok};
+  if(tm.miss>=3||tm.i>=tm.deck.length){tm.done=true;tm.newBest=tm.right>tmStat.best;if(tm.newBest)tmStat.best=tm.right;tmSave()}
+  tmDraw()}
+function tmDraw(){const b=$('#tmz');if(!b)return;const back=`<button class="qback" data-gmode="games">‹ Games</button>`;
+  if(!tm)tmStart();
+  if(tm.fail){b.innerHTML=`${back}<b class="qtt">Timeline</b><p class="mute" style="margin:8px 0 0">${esc(tm.fail)}</p>`;tm=null;return}
+  const p=tm.placed,L=tm.last,cur=tm.done?null:tm.deck[tm.i],row=r=>`<button class="tmi${L&&L.r===r?(L.ok?' new':' new no'):''}" data-tmrec="${esc(r.id)}"><span class="y">${tmY(r)}</span><i${tmCov(r)}></i><span>${esc(r.title)}<em>${esc(artName(r.artist))}</em></span></button>`;
+  let h=`${back}<p class="mute" style="margin:0 0 8px;display:flex;justify-content:space-between"><span>${plur(tm.right,'album')} placed right</span><span>Lives ${'●'.repeat(3-tm.miss)}${'○'.repeat(tm.miss)}</span></p>`;
+  if(L)h+=`<p class="tmres ${L.ok?'ok':'no'}">${L.ok?'Right':'Not quite'}: ${esc(L.r.title)} is from ${tmY(L.r)}.</p>`;
+  if(cur)h+=`<div class="tmcur"><i${tmCov(cur)}></i><div><b>${esc(cur.title)}</b><em>${esc(artName(cur.artist))}</em><small>Tap where it goes · newest at the top</small></div></div>`;
+  else h+=`<div class="tmcur" style="display:block"><b style="font-size:20px">${plur(tm.right,'album')} placed right</b><em>${tm.miss>=3?'Three misses. ':'That was every album you have a year for. '}${tm.newBest&&tm.right?'Your best so far.':`Your best is ${tmStat.best}.`} The timeline runs ${tmY(p[p.length-1])}–${tmY(p[0])}.</em><button class="btn pri" id="tmagain" style="margin:10px 0 0">New timeline</button></div>`;
+  h+=`<div class="tmax">▲ Newer</div><div class="tml">`;
+  p.forEach((r,k)=>{if(cur)h+=`<button class="tmg" data-tmk="${k}">${tmGap(k)}</button>`;h+=row(r)});
+  if(cur)h+=`<button class="tmg" data-tmk="${p.length}">${tmGap(p.length)}</button>`;
+  h+=`</div><div class="tmax">▼ Older</div>`;
+  b.innerHTML=h;
+  b.querySelectorAll('[data-tmk]').forEach(e=>e.onclick=()=>tmPlace(+e.dataset.tmk));
+  b.querySelectorAll('[data-tmrec]').forEach(e=>e.onclick=()=>openRecSheet(e.dataset.tmrec));
+  if($('#tmagain'))$('#tmagain').onclick=()=>{tm=null;tmDraw();window.scrollTo(0,0)}}
 /* Explore → Lab → Games → Label logos: five logos of labels in your collection, blurred at first and sharper after each
    wrong guess; points go 4, 3, 2, 1. The logos are Wikidata's (property P154, images on Wikimedia Commons): one query
    fetches every label there that has a logo, kept on the phone and matched to your labels by name here, so nothing of the
