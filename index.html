@@ -99,7 +99,7 @@ input[type=checkbox]{accent-color:var(--y)}
 .slov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;pointer-events:none}.slov:empty{display:none}
 .slov>div{pointer-events:auto;max-width:320px;padding:16px;background:var(--bg);border:2px solid var(--line2);border-top-color:var(--hl);text-align:center}
 .slov p{margin:6px 0}.slk{font:700 11px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--hl-t)}.slk.bad{color:var(--red)}
-.slw{font-size:14px;line-height:1.45}.sls{font:700 40px/1.1 var(--mono);color:var(--hl-t)}.slb{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}.slb .btn{margin:0}
+.slw{font-size:14px;line-height:1.45}.slsel{display:inline-block;min-width:1.4em;padding:0 4px;font:700 12px/1.5 var(--mono);color:var(--on-s)}.slsel.c1{background:var(--s1)}.slsel.c2{background:var(--s2)}.sls{font:700 40px/1.1 var(--mono);color:var(--hl-t)}.slb{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}.slb .btn{margin:0}
 .mapw{position:relative;margin:8px -14px 0;height:58vh;min-height:260px;background:var(--card);border-top:2px solid var(--line2);border-bottom:2px solid var(--line2);overflow:hidden}
 #msvg,#slc,#cbc{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
 .mzb .fx.cbvw{font-size:10px;letter-spacing:.04em}.cbleg{display:flex;flex-wrap:wrap;gap:2px 10px;margin:6px 0 0;font-size:10px}.cbleg span{display:inline-flex;align-items:center;gap:4px}.cbleg i{width:8px;height:8px;display:inline-block}
@@ -536,7 +536,7 @@ label.ck input{width:20px;height:20px}
 })();
 </script>
 <script id="crate-main" type="text/x-crate">
-const APP_VERSION=110,APP_DATE='28 Nov 2026';
+const APP_VERSION=111,APP_DATE='28 Nov 2026';
 const COVER_CACHE='vinyl-covers-2'; // must match COVERS in sw.js
 const DEFAULT_LOCS=[
  {id:'kallax',name:'Kallax shelf',mode:'grid',cols:3,rows:4,cap:0,formats:['lp']},
@@ -2654,59 +2654,59 @@ function vWire(){document.querySelectorAll('.vinfo,.vov').forEach(el=>{el.classL
 addEventListener('resize',()=>{if(!$('.vfit'))return;vFit();if($('#slc'))slSize();if($('#msvg'))mapApply();if($('#cbc'))cbKick()});
 function artistsMount(){vFit();vWire();if(wanderT&&grMode!='graph')wanderStop();if(grMode=='quiz')qzDraw();else if(grMode=='map')mapMount();else if(grMode=='slice')slMount();else if(grMode=='cube')cbMount();else grMount()}
 
-/* Explore → Artists → Slice: a silly game. Album covers fly up from the bottom; slice the metal ones with a swipe.
-   Depeche Mode, Front 242 and Nitzer Ebb are holy: slicing one ends the game at once. Slicing any other album, or
-   letting a metal one fall, costs one of three lives. Covers not seen yet are drawn as text cards until they load */
-const SL_HOLY=new Set(['depeche mode','front 242','nitzer ebb']);
-const slMetal=r=>/metal/i.test(r.genre||'')||(r.dg||[]).some(x=>/metal/i.test(x))||(r.ds||[]).some(x=>/metal/i.test(x));
-let slStat={best:0,games:0};try{slStat={...slStat,...JSON.parse(KV.getItem('vinylSlice')||'{}')}}catch(e){}
-let sl=null,slRaf=0,slFetching=false,slCol={hl:'#c6ff00',red:'#ff2e88',line2:'#3b3b3b',mono:'monospace'};const slImgs=new Map();
-function slPools(){const seen=new Set(),P={metal:[],holy:[],other:[]};
-  recs.forEach(r=>{const a=artKey(artName(r.artist));if(isVarious(a))return;const k=smKey(r);if(seen.has(k))return;seen.add(k);
-    (SL_HOLY.has(a)?P.holy:slMetal(r)?P.metal:P.other).push(r)});
+/* Explore → Artists → Slice: a silly game built on your selections. Album covers fly up from the bottom; slice the ones
+   in selection B with a swipe, and spare selection A: slicing one of those ends the game at once. Slicing any other
+   album, or letting a B fall, costs one of three lives. Covers not seen yet are drawn as text cards until they load */
+let slStat={best:0,games:0};try{slStat={...slStat,...JSON.parse(KV.getItem('vinylSliceSel')||'{}')}}catch(e){}
+let sl=null,slRaf=0,slFetching=false,slCol={hl:'#c6ff00',red:'#ff2e88',line2:'#3b3b3b',mono:'monospace',s1:'#c6ff00',s2:'#ff6a2b'};const slImgs=new Map();
+function slPools(){const seen=new Set(),P={cut:[],keep:[],other:[]};
+  // one card per album; selected copies first, so an album in A or B counts as A or B
+  recs.filter(r=>r.fav==1||r.fav==2).concat(recs.filter(r=>r.fav!=1&&r.fav!=2)).forEach(r=>{if(!r.fav&&isVarious(artKey(artName(r.artist))))return;const k=smKey(r);if(seen.has(k))return;seen.add(k);
+    (r.fav==2?P.cut:r.fav==1?P.keep:P.other).push(r)});
   // the rest: albums with a saved cover first, so the sky isn't all text cards
   P.other=shuf(P.other.filter(r=>cov[ridOf(r)]?.u)).concat(shuf(P.other.filter(r=>!cov[ridOf(r)]?.u))).slice(0,120);
-  shuf(P.metal);shuf(P.holy);return P}
+  shuf(P.cut);shuf(P.keep);return P}
 function slImg(r){const rid=ridOf(r);if(slImgs.has(rid))return slImgs.get(rid);const c=cov[rid];if(!c||!c.u)return null;
   const i=new Image();i.decoding='async';i.src=c.u;slImgs.set(rid,i);return i}
-// metal and holy covers you haven't browsed to yet are looked up in the background, about a second each
+// covers in selections B and A you haven't browsed to yet are looked up in the background, about a second each
 async function slFetch(P){if(slFetching||!covOn()||navigator.onLine===false)return;slFetching=true;
-  for(const r of [...P.metal,...P.holy.slice(0,12)]){const rid=ridOf(r);if(haveCov(rid))continue;if(!$('#slc'))break;
+  for(const r of [...P.cut,...P.keep.slice(0,12)]){const rid=ridOf(r);if(haveCov(rid))continue;if(!$('#slc'))break;
     try{const res=await findCover(r);cov[rid]=res||{n:Date.now()};saveCov()}catch(e){break}}
   slFetching=false}
-function sliceHTML(){return `<div class="mapw vfit" id="slw"><canvas id="slc" aria-label="Slice: swipe across the metal album covers"></canvas><div class="slov" id="slov"></div></div>`}
+function sliceHTML(){return `<div class="mapw vfit" id="slw"><canvas id="slc" aria-label="Slice: swipe across the covers in selection B"></canvas><div class="slov" id="slov"></div></div>`}
 function slSize(){const c=$('#slc');if(!c)return;const d=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;
   c.width=Math.round(w*d);c.height=Math.round(h*d);if(sl){sl.W=w;sl.H=h}}
-function slCard(){const el=$('#slov');if(!el)return;const P=sl?sl.P:slPools(),m=P.metal.length;
-  if(sl&&sl.over){const o=sl.over,nb=sl.score>0&&sl.score>=slStat.best&&sl.newBest;
-    el.innerHTML=`<div><p class="slk${o.holy?' bad':''}">${o.holy?'Sacrilege':'Game over'}</p>
-      <p class="slw">${o.holy?`You sliced ${esc(artName(o.r.artist))}<br>${esc(o.r.title)}`:o.why}</p>
+function slCard(){const el=$('#slov');if(!el)return;const P=sl?sl.P:slPools(),m=P.cut.length;
+  const chip=n=>`<span class="slsel c${n}">${SELN[n]}</span>`;
+  if(sl&&sl.over){const o=sl.over,nb=sl.score>0&&sl.newBest;
+    el.innerHTML=`<div><p class="slk${o.a?' bad':''}">Game over</p>
+      <p class="slw">${o.a?`You sliced ${esc(artName(o.r.artist))}, ${esc(o.r.title)}. That one is in selection A.`:esc(o.why)}</p>
       <p class="sls">${sl.score.toLocaleString('sv-SE')}</p>
-      <p class="mute">${nb?'New best!':`Best ${slStat.best.toLocaleString('sv-SE')}`} · ${plur(sl.metal,'metal album')} sliced${sl.maxCombo>1?` · longest combo ${sl.maxCombo}`:''}</p>
+      <p class="mute">${nb?'New best!':`Best ${slStat.best.toLocaleString('sv-SE')}`} · ${plur(sl.cut,'album')} from B sliced${sl.maxCombo>1?` · longest combo ${sl.maxCombo}`:''}</p>
       <div class="slb"><button class="btn pri" data-slgo="1">Again</button>${sl.last?`<button class="btn" data-slrec="${esc(sl.last.id)}">Open ${esc(sl.last.title)}</button>`:''}</div></div>`;return}
   el.innerHTML=`<div><p class="slk">Slice</p>
-    <p class="slw">Swipe across the <b>metal</b> covers.<br>Spare everything else, and never touch <b>Depeche Mode</b>, <b>Front 242</b> or <b>Nitzer Ebb</b>: they have a lime frame.</p>
-    <p class="mute">Metal +100, more for several in one swipe. Slicing another album or dropping a metal one costs a life; you have three.${slStat.best?` Best ${slStat.best.toLocaleString('sv-SE')}.`:''}</p>
-    ${m?`<div class="slb"><button class="btn pri" data-slgo="1">Start</button></div><p class="mute" style="font-size:11px">${plur(m,'metal album')} in your collection.</p>`:'<p class="mute">You have no metal records, so there is nothing to slice. Give a record the genre Metal to play.</p>'}</div>`}
-function slStart(){const c=$('#slc');if(!c)return;const P=sl?sl.P:slPools();if(!P.metal.length)return;
-  sl={P,items:[],fx:[],trail:[],ix:{},score:0,lives:3,t:0,next:.3,metal:0,maxCombo:0,last:null,over:null,stroke:null,W:c.clientWidth,H:c.clientHeight,lt:0};
+    <p class="slw">Swipe across the covers in ${chip(2)} selection B.<br>Spare everything else, and never touch ${chip(1)} selection A: slicing one ends the game.</p>
+    <p class="mute">B +100, more for several in one swipe. Slicing another album or letting a B fall costs a life; you have three.${slStat.best?` Best ${slStat.best.toLocaleString('sv-SE')}.`:''}</p>
+    ${m?`<div class="slb"><button class="btn pri" data-slgo="1">Start</button></div><p class="mute" style="font-size:11px">${plur(m,'album')} in B, ${P.keep.length} in A. Change them on the Selected tab or any record card.</p>`:'<p class="mute">Selection B is empty, so there is nothing to slice. Hold a record\'s card until it steps to B, or pick B on its full card.</p>'}</div>`}
+function slStart(){const c=$('#slc');if(!c)return;const P=sl?sl.P:slPools();if(!P.cut.length)return;
+  sl={P,items:[],fx:[],trail:[],ix:{},score:0,lives:3,t:0,next:.3,cut:0,maxCombo:0,last:null,over:null,stroke:null,W:c.clientWidth,H:c.clientHeight,lt:0};
   slSize();$('#slov').innerHTML='';slFetch(P);if(!slRaf)slRaf=requestAnimationFrame(slTick)}
-function slEnd(why,r){if(sl.over)return;sl.over={holy:!!r,r,why};slStat.games++;sl.newBest=sl.score>slStat.best;if(sl.newBest)slStat.best=sl.score;
-  try{KV.setItem('vinylSlice',JSON.stringify(slStat))}catch(e){}
+function slEnd(why,r){if(sl.over)return;sl.over={a:!!r,r,why};slStat.games++;sl.newBest=sl.score>slStat.best;if(sl.newBest)slStat.best=sl.score;
+  try{KV.setItem('vinylSliceSel',JSON.stringify(slStat))}catch(e){}
   try{navigator.vibrate&&navigator.vibrate(r?[120,60,220]:200)}catch(e){}
   setTimeout(slCard,r?700:400)}
 function slSpawn(){const {W,H}=sl,s=Math.max(56,Math.min(W,H)*.2),n=1+(Math.random()<Math.min(.6,.15+sl.t/60)?1:0)+(Math.random()<Math.min(.35,sl.t/120)?1:0);
-  for(let i=0;i<n;i++){const u=Math.random(),kind=u<.5?'metal':u<.66&&sl.P.holy.length?'holy':'other';
-    const pool=sl.P[kind].length?sl.P[kind]:sl.P.metal,j=sl.ix[kind]=((sl.ix[kind]??-1)+1)%pool.length,r=pool[j];
+  for(let i=0;i<n;i++){const u=Math.random(),kind=u<.5?'cut':u<.66&&sl.P.keep.length?'keep':'other';
+    const pool=sl.P[kind].length?sl.P[kind]:sl.P.cut,j=sl.ix[kind]=((sl.ix[kind]??-1)+1)%pool.length,r=pool[j];
     const g=H*1.5,apex=H*(.1+.32*Math.random()),x=W*(.12+.76*Math.random()),vy=-Math.sqrt(2*g*(H+s*.6-apex)),tUp=-vy/g,tx=W*(.2+.6*Math.random());
-    sl.items.push({r,kind:pool==sl.P[kind]?kind:'metal',x,y:H+s*.6,vx:(tx-x)/(tUp*2),vy,g,rot:(Math.random()-.5)*.8,vr:(Math.random()-.5)*2.4,s,img:slImg(r)})}}
+    sl.items.push({r,kind:pool==sl.P[kind]?kind:'cut',x,y:H+s*.6,vx:(tx-x)/(tUp*2),vy,g,rot:(Math.random()-.5)*.8,vr:(Math.random()-.5)*2.4,s,img:slImg(r)})}}
 function slLabel(text,x,y,col){sl.fx.push({label:text,x,y,col,age:0})}
 function slCut(it,ang){sl.items.splice(sl.items.indexOf(it),1);const nx=-Math.sin(ang),ny=Math.cos(ang);
   [1,-1].forEach(side=>sl.fx.push({...it,half:true,a:ang-it.rot,side,vx:it.vx+nx*side*140,vy:it.vy*.3+ny*side*140-60,vr:it.vr+side*3,age:0}));
-  if(it.kind=='metal'){const st=sl.stroke;st.hits++;const pts=100*st.hits;sl.score+=pts;sl.metal++;sl.last=it.r;sl.maxCombo=Math.max(sl.maxCombo,st.hits);
+  if(it.kind=='cut'){const st=sl.stroke;st.hits++;const pts=100*st.hits;sl.score+=pts;sl.cut++;sl.last=it.r;sl.maxCombo=Math.max(sl.maxCombo,st.hits);
     slLabel('+'+pts,it.x,it.y-it.s*.6,slCol.hl);try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}}
-  else if(it.kind=='holy'){slLabel('NO!',it.x,it.y-it.s*.6,slCol.red);slEnd('',it.r)}
-  else{sl.lives--;slLabel('NOT METAL',it.x,it.y-it.s*.6,slCol.red);try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}
+  else if(it.kind=='keep'){slLabel('THAT WAS A!',it.x,it.y-it.s*.6,slCol.red);slEnd('',it.r)}
+  else{sl.lives--;slLabel('NOT IN B',it.x,it.y-it.s*.6,slCol.red);try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}
     if(sl.lives<=0)slEnd(`Three lives gone. The last one was ${artName(it.r.artist)}, ${it.r.title}.`)}}
 function slSwipe(x0,y0,x1,y1,dt){if(!sl||sl.over)return;const dx=x1-x0,dy=y1-y0,L=Math.hypot(dx,dy);if(L<2||L/Math.max(dt,1)<.25)return;
   const ang=Math.atan2(dy,dx);
@@ -2714,7 +2714,7 @@ function slSwipe(x0,y0,x1,y1,dt){if(!sl||sl.over)return;const dx=x1-x0,dy=y1-y0,
     if(Math.hypot(it.x-px,it.y-py)<it.s*.42)slCut(it,ang)}}
 function slCover(x,it){const s=it.s,h=s/2;x.save();x.translate(it.x,it.y);x.rotate(it.rot);
   if(it.half){x.rotate(it.a);x.beginPath();x.rect(-s,it.side>0?0:-s,2*s,s);x.rotate(-it.a);x.clip()}
-  if(it.kind=='holy'){x.strokeStyle=slCol.hl;x.lineWidth=3;x.strokeRect(-h-6,-h-6,s+12,s+12)}
+  if(it.kind!='other'){x.strokeStyle=it.kind=='keep'?slCol.s1:slCol.s2;x.lineWidth=3;x.strokeRect(-h-6,-h-6,s+12,s+12)}
   const im=it.img;if(im&&im.complete&&im.naturalWidth)x.drawImage(im,-h,-h,s,s);
   else{let hs=0;for(const ch of it.r.artist)hs=(hs*31+ch.charCodeAt(0))%360;x.fillStyle=`hsl(${hs},35%,22%)`;x.fillRect(-h,-h,s,s);
     x.fillStyle='#eee';x.textBaseline='top';const lines=[];[[artName(it.r.artist),'700'],[it.r.title,'400']].forEach(([t,wt])=>{x.font=`${wt} ${Math.round(s/8.5)}px ${slCol.mono}`;
@@ -2726,7 +2726,7 @@ function slTick(now){const c=$('#slc');if(!c||!sl){slRaf=0;return}
   if(!sl.over){sl.t+=dt;sl.next-=dt;if(sl.next<=0){slSpawn();sl.next=Math.max(.45,1-sl.t/90)*(.7+.6*Math.random())}}
   sl.items.forEach(it=>{it.x+=it.vx*d;it.y+=it.vy*d;it.vy+=it.g*d;it.rot+=it.vr*d});
   for(const it of sl.items.slice())if(it.vy>0&&it.y-it.s>H){sl.items.splice(sl.items.indexOf(it),1);
-    if(it.kind=='metal'&&!sl.over){sl.lives--;slLabel('MISSED',Math.max(40,Math.min(W-40,it.x)),H-30,slCol.red);try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}
+    if(it.kind=='cut'&&!sl.over){sl.lives--;slLabel('MISSED',Math.max(40,Math.min(W-40,it.x)),H-30,slCol.red);try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}
       if(sl.lives<=0)slEnd(`Three lives gone. ${artName(it.r.artist)}, ${it.r.title} fell through.`)}}
   sl.fx.forEach(f=>{f.age+=dt;if(f.half){f.x+=f.vx*d;f.y+=f.vy*d;f.vy+=f.g*d;f.rot+=f.vr*d}else f.y-=30*dt});
   sl.fx=sl.fx.filter(f=>f.half?f.y-f.s<H:f.age<.9);
@@ -2746,7 +2746,7 @@ function slTick(now){const c=$('#slc');if(!c||!sl){slRaf=0;return}
   if(sl.over&&!sl.items.length&&!sl.fx.length){slRaf=0;return}
   slRaf=requestAnimationFrame(slTick)}
 function slMount(){const c=$('#slc');if(!c)return;
-  slCol={hl:cssVar('--hl'),red:cssVar('--red'),line2:cssVar('--line2'),mono:cssVar('--mono')||'monospace'};
+  slCol={hl:cssVar('--hl'),red:cssVar('--red'),line2:cssVar('--line2'),mono:cssVar('--mono')||'monospace',s1:cssVar('--s1'),s2:cssVar('--s2')};
   // a round left half-way (another tab, another mode) isn't resumed: back here it's the start card again
   if(sl&&!sl.over)sl=null;slSize();slCard();slFetch(sl?sl.P:slPools());
   let last=null;
