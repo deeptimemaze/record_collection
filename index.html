@@ -536,7 +536,7 @@ label.ck input{width:20px;height:20px}
 })();
 </script>
 <script id="crate-main" type="text/x-crate">
-const APP_VERSION=111,APP_DATE='28 Nov 2026';
+const APP_VERSION=112,APP_DATE='29 Nov 2026';
 const COVER_CACHE='vinyl-covers-2'; // must match COVERS in sw.js
 const DEFAULT_LOCS=[
  {id:'kallax',name:'Kallax shelf',mode:'grid',cols:3,rows:4,cap:0,formats:['lp']},
@@ -747,6 +747,8 @@ function stage(text){
     o.plays=g(r,ips).split(/\s*;\s*/).filter(d=>DAY.test(d));syncPlays(o);
     if(o.dg.length||o.rpmX)o.dd=1;
   });
+  // the file's own Discogs collection columns: an import copies these exactly, empty cells included (Country is a lookup, not one of them)
+  out.exact=new Set([...XF.filter(([k],j)=>k!='cty'&&xi[j]>=0).map(([k])=>k),...(irt>=0?['rating']:[]),...(ipr>=0?['price','cur']:[])]);
   return out;
 }
 const ridOf=r=>String(r.id).split('#')[0];
@@ -799,7 +801,7 @@ const IMP_OWN=new Set(['k','sk','loc','section','pos','plays','played']);
 const REL_LK=['dd','crd','rpmX','dg','ds','cty','tl','cr','bpmT','bpmSug','bpmD','oy'];
 const isSet=v=>!(v===''||v==null||v===0||v===false||(Array.isArray(v)&&!v.length));
 function finishImport(){
-  const {pick,pair}=planImport();
+  const {pick,pair}=planImport(),EX=staged.exact||new Set();
   pick.forEach(r=>{const o=pair.get(r);if(!o)return;
     if(!placed(r)&&placed(o)){r.loc=o.loc;r.section=o.section;r.pos=o.pos}
     if(!r.genre&&o.genre)r.genre=o.genre;
@@ -808,9 +810,10 @@ function finishImport(){
     syncPlays(r,o.plays||[],o.played||'');
     if(!oyOK(r.oy)&&oyOK(o.oy))r.oy=o.oy;
     if(!r.nx&&o.nx)r.nx=o.nx;
-    // a value in the file wins, an empty cell keeps the app's. This covers every lookup result too
+    // Discogs collection fields in the file (where bought, price, notes...) follow it exactly, so a value moved or cleared on Discogs moves or clears here.
+    // Everything else: a value in the file wins, an empty cell keeps the app's. This covers every lookup result too
     // (Discogs details and credits, samples, tempos), so an import only leaves new releases to look up
-    for(const k in o){if(IMP_OWN.has(k)||!isSet(o[k])||isSet(r[k]))continue;r[k]=o[k]}});
+    for(const k in o){if(IMP_OWN.has(k)||EX.has(k)||!isSet(o[k])||isSet(r[k]))continue;r[k]=o[k]}});
   // a new copy of a release you already have takes that release's lookups
   const byRid=new Map();pick.forEach(r=>{if(r.dd&&!byRid.has(ridOf(r)))byRid.set(ridOf(r),r)});
   pick.forEach(r=>{const s=!r.dd&&byRid.get(ridOf(r));if(s)REL_LK.forEach(k=>{if(isSet(s[k])&&!isSet(r[k]))r[k]=s[k]})});
@@ -3097,7 +3100,7 @@ function dataView(msg=''){
       h+=sec('Collection')+`<div class="dkv"><span>Records</span><b>${recs.length.toLocaleString('en')}</b><span>Placed</span><b>${pl.toLocaleString('en')}</b><span>With a genre</span><b>${gn.toLocaleString('en')}</b><span>Selected</span><b>${sl}</b><span>Concerts</span><b>${gigs.length}</b></div>`+
       sec('Import')+
       `<div class="dimp"><div><b>Records (CSV)</b><span>Your Discogs export, or a backup from this app. Records you have already set up keep their location, genre, comment and selection.</span></div><button class="chip" id="imp">Choose</button></div>
-      ${more(`Label, catalogue number, rating, folder, where and when you bought it, price, condition and Discogs notes are read too, along with Genre, Comment, Selected, Last played, Plays and Play next from this app's own export. A record without a genre gets one from its Discogs folder when the folder names a genre. Two copies of the same release are told apart by their Date Added.`)}
+      ${more(`Label, catalogue number, rating, folder, where and when you bought it, price, condition and Discogs notes are read too, and they follow the file exactly: a value you move or clear on Discogs moves or clears here at the next import. Also read are Genre, Comment, Selected, Last played, Plays and Play next from this app's own export. A record without a genre gets one from its Discogs folder when the folder names a genre. Two copies of the same release are told apart by their Date Added.`)}
       <div class="dimp"><div><b>Concerts (CSV)</b><span id="gigmsg">${gigs.length?`${gigs.length} concerts imported. ${recs.filter(r=>gigsFor(r).length).length} of your records are by artists you've seen live.`:'Concerts you marked as attended on setlist.fm. None imported yet.'}</span></div><button class="chip" id="gimp">Choose</button></div>
       ${more(`setlist.fm doesn't let web apps fetch them, so run <b>tools/setlistfm_export.py</b> on a computer (see the README) and choose the CSV it writes. Importing again replaces the list. They show as LIVE tags, on the record sheet, in Explore → Live and in the Artists graph.`)}
       <div class="dimp"><div><b>Tidal albums (CSV)</b><span id="tdmsg">${tdLinked()?`${plur(tdLinked(),'record')} ${tdLinked()==1?'has':'have'} a Tidal link.`:'Your albums from Tidal, with their links. None imported yet.'}</span></div><button class="chip" id="tdimp">Choose</button></div>
