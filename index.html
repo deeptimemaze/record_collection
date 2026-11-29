@@ -298,6 +298,9 @@ button.t .tw{display:block}
 .tag{flex:none;margin-top:0}
 /* "Not placed" is the normal state for most records, so it stays quiet; colour is kept for what you chose */
 .loc.no{color:var(--mute);border-style:dashed}
+/* reacquired (owned before, bought again): a quiet chip on the full card, dashed while unset, solid grey when set; never lime */
+.rqc{margin-left:4px;color:var(--mute);border-style:dashed;opacity:.75}.rqc.on{color:var(--ink);border-style:solid;opacity:1}
+.rqm{color:var(--mute)}
 .loc.live{margin-left:4px;color:var(--hl-t);border-color:var(--hl)}
 .rcol{flex:none;align-self:stretch;display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;gap:4px}
 .bpmc{display:inline-block;padding:3px 7px;border:2px solid var(--az);border-radius:7px!important;color:var(--az);font:700 11px/1.2 var(--mono);letter-spacing:.04em;white-space:nowrap;
@@ -564,7 +567,7 @@ label.ck input{width:20px;height:20px}
 })();
 </script>
 <script id="crate-main" type="text/x-crate">
-const APP_VERSION=117,APP_DATE='29 Nov 2026';
+const APP_VERSION=118,APP_DATE='29 Nov 2026';
 const COVER_CACHE='vinyl-covers-2'; // must match COVERS in sw.js
 const DEFAULT_LOCS=[
  {id:'kallax',name:'Kallax shelf',mode:'grid',cols:3,rows:4,cap:0,formats:['lp']},
@@ -1057,13 +1060,15 @@ const playedToday=r=>r.played==today();
 // the play buttons, the same on the record sheet, under Pick and in Play next: off = outlined, on = lime with a tick
 const playBtns=r=>`<div class="qact"><button class="chip${playedToday(r)?' on':''}" data-play="${esc(r.id)}" aria-pressed="${playedToday(r)}">${playedToday(r)?'✓ Played today':'Played today'}</button><button class="chip${r.nx?' on':''}" data-qt="${esc(r.id)}" aria-pressed="${!!r.nx}">${r.nx?'✓ In play next':'Add to play next'}</button>${r.played?`<button class="chip" data-unplay="${esc(r.id)}">Remove last play</button>`:''}</div>`;
 const nPlays=r=>(r.plays||[]).length;
+// reacquired: a record you owned before and bought again. Tap the chip on the full card to set or clear it
+const rqChip=r=>`<button class="loc rqc${r.rq?' on':''}" data-rq="${esc(r.id)}" aria-pressed="${!!r.rq}">${r.rq?'↻ Reacquired':'↻ Owned before?'}</button>`;
 function recHTML(r,lead='',extra=''){
   // the text area is a real button (keyboard and screen readers); a selected record gets hatching behind its album art and coloured outlines.
   // On the Selected page, a record numbered for placing shows its number instead of the art
   const n=view=='fav'?qOrder.indexOf(r.id)+1:0;
   const art=n?`<span class="thumb qn" role="button" aria-label="Number ${n} to place. Tap to take it out">${n}</span>`:thumbHTML(r);
   const gone=view=='fav'&&selTab&&r.fav!=selTab;
-  return `<div class="rec${r.fav?' sel':''}${r.fav>1?' sl'+r.fav:''}${n?' q':''}${gone?' gone':''}" data-id="${esc(r.id)}">${lead||art}<button class="t" data-id="${esc(r.id)}"><b>${esc(r.title)}</b><span class="s">${esc(r.artist)}</span><span class="s">${metaHTML(r)}</span>${noteHTML(r)}${extra}${lead?'':`<span class="tw">${tagHTML(r)}${liveTag(r)}</span>`}</button>${rcolHTML(r)}</div>`;
+  return `<div class="rec${r.fav?' sel':''}${r.fav>1?' sl'+r.fav:''}${n?' q':''}${gone?' gone':''}" data-id="${esc(r.id)}">${lead||art}<button class="t" data-id="${esc(r.id)}"><b>${esc(r.title)}</b><span class="s">${esc(r.artist)}</span><span class="s">${metaHTML(r)}${r.rq?`${metaHTML(r)?' · ':''}<span class="rqm" title="Reacquired" aria-label="Reacquired">↻</span>`:''}</span>${noteHTML(r)}${extra}${lead?'':`<span class="tw">${tagHTML(r)}${liveTag(r)}</span>`}</button>${rcolHTML(r)}</div>`;
 }
 function matches(){
   const fo=view=='fav',w=fo?[]:qWords();  // Selected has no search, so a search on Records doesn't narrow it
@@ -1079,7 +1084,7 @@ function matches(){
 }
 /* Records filters: a full-screen page of chip groups. Several chips in one group mean either (LP or 7");
    the groups narrow each other down (LP and Jazz). The list behind follows every tap. Search works on top */
-const FG=['pl','cat','rpm','gen','from','bpm','dec','lab','art'],FGN={pl:'Placement',cat:'Format',rpm:'Speed',gen:'Genre',from:'From',bpm:'Tempo',dec:'Decade',lab:'Label',art:'Artist'};
+const FG=['pl','own','cat','rpm','gen','from','bpm','dec','lab','art'],FGN={pl:'Placement',own:'Ownership',cat:'Format',rpm:'Speed',gen:'Genre',from:'From',bpm:'Tempo',dec:'Decade',lab:'Label',art:'Artist'};
 const ff={yr:'first'};FG.forEach(g=>ff[g]=new Set());
 const fOn=()=>FG.reduce((n,g)=>n+ff[g].size,0);
 const fClear=()=>FG.forEach(g=>ff[g].clear());
@@ -1092,7 +1097,7 @@ const labMemo=new Map();let labName={};
 const labsOf=r=>{const s=r.label||'';let v=labMemo.get(s);if(!v){v=[...new Set(uniqList(s).split(', ').filter(Boolean).map(labKey).filter(Boolean))];labMemo.set(s,v)}return v};
 // decade of first release (the pressing's year when that's unknown), or of this pressing
 const decOf=r=>{const y=parseInt(ff.yr=='first'?origY(r)||r.year:r.year);return y>1800?[String(Math.floor(y/10)*10)]:[]};
-const fVals=(r,g)=>g=='pl'?[placed(r)?r.loc:'none']:g=='cat'?[r.cat]:g=='rpm'?(rpmOf(r)?rpmOf(r).split('/'):[]):g=='gen'?[gkey(r)]
+const fVals=(r,g)=>g=='pl'?[placed(r)?r.loc:'none']:g=='own'?(r.rq?['rq']:[]):g=='cat'?[r.cat]:g=='rpm'?(rpmOf(r)?rpmOf(r).split('/'):[]):g=='gen'?[gkey(r)]
   :g=='bpm'?(binOf(r)>=0?[String(binOf(r))]:[]):g=='dec'?decOf(r):g=='from'?fromOf(r):g=='art'?[artKey(artName(r.artist))]:labsOf(r);
 // artist names by key, built once per change in the collection
 let anMemo=null,anAt='';const artNames=()=>{const at=recs.length+':'+artsVer;if(!anMemo||anAt!=at){anMemo=new Map();artGroups().forEach((o,k)=>anMemo.set(k,o.name));anAt=at}return anMemo};
@@ -1103,7 +1108,7 @@ function fromOf(r){const at=Object.keys(plc.wd).length+':'+Object.keys(arts).len
   const q=artPlace(k),v=q?(({ch,reg})=>[...ch,...reg])(plcChain(q)):[];fromMemo.set(k,v);return v}
 const fOK=(r,g)=>!ff[g].size||fVals(r,g).some(v=>ff[g].has(v));
 const fMatch=r=>FG.every(g=>fOK(r,g));
-const fName=(g,v)=>g=='pl'?(v=='none'?'Not placed':L(v)?.name||'Removed location'):g=='cat'?SHORT[v]||v:g=='rpm'?rpmTxt(v):g=='gen'?(v=='__none'?'No genre':v)
+const fName=(g,v)=>g=='pl'?(v=='none'?'Not placed':L(v)?.name||'Removed location'):g=='own'?'Reacquired':g=='cat'?SHORT[v]||v:g=='rpm'?rpmTxt(v):g=='gen'?(v=='__none'?'No genre':v)
   :g=='bpm'?binName(BPMBINS[+v])+' BPM':g=='dec'?v+'s':g=='from'?(plc.wd[v]&&plc.wd[v].n||v):g=='art'?(artNames().get(v)||v):labName[v]||v;
 // for every group: each value in the searched records, with [how many a tap would show given the other groups, how many in all]
 function fStats(){
@@ -3581,7 +3586,7 @@ function recSheetHTML(r,st){
   if(!single(l)){
     slots=`<label>${unitOf(l)[0].toUpperCase()+unitOf(l).slice(1)}</label>`+diagramHTML(l,{size:'pick',attr:'data-s',hi:new Set(sec?[sec]:[]),sel:sec});
   }
-  return `${shareArtHTML(r)}<div class="sh shd"><div><b>${esc(r.title)}</b><span class="s">${esc(r.artist)}</span><span class="s">${metaHTML(r)}</span><span class="tw">${tagHTML(r)}${liveTag(r)}</span></div><div class="rcol">${bpmChip(r)}${graphIconHTML(r)}</div></div>
+  return `${shareArtHTML(r)}<div class="sh shd"><div><b>${esc(r.title)}</b><span class="s">${esc(r.artist)}</span><span class="s">${metaHTML(r)}</span><span class="tw">${tagHTML(r)}${liveTag(r)}${rqChip(r)}</span></div><div class="rcol">${bpmChip(r)}${graphIconHTML(r)}</div></div>
     ${tagRowHTML(r)}
     <label>Selection</label>${selSegHTML(r)}
     ${tempoHTML(r)}
@@ -3853,6 +3858,8 @@ document.addEventListener('click',e=>{
   const d=t.dataset;
   if(d.st!=null){selTab=+d.st;selKeep.clear();qOrder=[];lim=100;fillList();window.scrollTo(0,0)}
   else if(d.v){if(d.v!='fav')qOrder=[];selKeep.clear();view=d.v;render();window.scrollTo(0,0)}
+  else if(d.rq){const r=recs.find(x=>x.id==d.rq);if(!r)return;if(r.rq)delete r.rq;else r.rq=1;save();t.outerHTML=rqChip(r);
+    document.querySelectorAll(`#app .rec[data-id="${CSS.escape(r.id)}"]`).forEach(c=>c.outerHTML=recHTML(r))}
   else if(d.qclr){qOrder=[];fillList()}
   else if(d.sempty){emptySel(+d.sempty)}
   else if(d.qplace){placeSheet()}
