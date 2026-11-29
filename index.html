@@ -121,12 +121,19 @@ input[type=checkbox]{accent-color:var(--y)}
 .qcards{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:10px;min-height:300px}
 .qcard{display:flex;flex-direction:column;align-items:flex-start;min-width:0;padding:14px;background:var(--ink);color:var(--bg);border:0;text-align:left;font-family:var(--sans,system-ui),system-ui,sans-serif;transition:transform .1s}
 .qcard:active{transform:scale(.97)}.qcard.qblank{opacity:.18}
-#tlz{margin-top:14px}.tlhd{display:flex;justify-content:space-between;margin:8px 0 6px;color:var(--mute);font:600 11px/1 var(--mono);text-transform:uppercase;letter-spacing:.1em}
+#tlz,#lgz{margin-top:14px}.tlhd{display:flex;justify-content:space-between;margin:8px 0 6px;color:var(--mute);font:600 11px/1 var(--mono);text-transform:uppercase;letter-spacing:.1em}
 .tlb{position:relative;width:100%;max-width:420px;margin:0 auto;aspect-ratio:1;background:var(--bg);border:2px solid var(--line2);border-top-color:var(--hl);touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
 .tlt{position:absolute;width:25%;height:25%;background-size:400% 400%;box-shadow:inset 0 0 0 1px var(--bg);transition:left .12s,top .12s,box-shadow .4s}
 .tlt.e{opacity:0;transition:opacity .5s}.tlb.done .tlt{box-shadow:none}.tlb.done .tlt.e{opacity:1}
 .tlpk{position:absolute;inset:0;background-size:cover;opacity:0;pointer-events:none;transition:opacity .15s}.tlb.peek .tlpk{opacity:1}
 .tlinfo{margin:10px 0 0}.tlinfo b{display:block;font:700 16px/1.25 system-ui,-apple-system,sans-serif}.tlinfo em{font-style:normal;color:var(--mute)}
+.lgp{display:flex;align-items:center;justify-content:center;aspect-ratio:16/10;max-height:34vh;width:100%;background:#f4f4f0;border-top:2px solid var(--hl);overflow:hidden}
+.lgp img{max-width:78%;max-height:78%;object-fit:contain;transition:filter .35s}
+.lgo{display:flex;flex-direction:column;gap:6px;margin:10px 0 0}
+.lga{display:flex;gap:10px;align-items:center;width:100%;min-height:44px;padding:8px 10px;background:none;border:2px solid var(--line2);color:var(--ink);font:600 14px/1.2 system-ui,-apple-system,sans-serif;text-align:left}
+.lga span{font:600 11px/1 var(--mono);color:var(--mute)}.lga.no{border-color:var(--red);color:var(--red);opacity:.6}.lga.ok{border-color:var(--hl);color:var(--hl-t)}
+.lgr{display:flex;flex-direction:column;gap:6px;margin:8px 0 0}.lgr button{display:flex;gap:10px;align-items:center;padding:0;background:none;border:0;color:var(--ink);text-align:left;font:500 13px/1.25 system-ui,-apple-system,sans-serif}
+.lgr i{width:40px;height:40px;flex:none;background:var(--line2) center/cover}.lgr em{display:block;font-style:normal;color:var(--mute);font-size:12px}
 .tlok{margin:8px 0 0;color:var(--hl-t);font:600 12px/1.3 var(--mono)}
 .qcard svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:1.8;flex:none}.qcard svg .f{fill:currentColor;stroke:none}.qcard svg rect.f{stroke:none}
 .qcard>b{margin-top:12px;font:700 19px/1.15 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:-.01em}
@@ -545,7 +552,7 @@ label.ck input{width:20px;height:20px}
 })();
 </script>
 <script id="crate-main" type="text/x-crate">
-const APP_VERSION=115,APP_DATE='29 Nov 2026';
+const APP_VERSION=116,APP_DATE='29 Nov 2026';
 const COVER_CACHE='vinyl-covers-2'; // must match COVERS in sw.js
 const DEFAULT_LOCS=[
  {id:'kallax',name:'Kallax shelf',mode:'grid',cols:3,rows:4,cap:0,formats:['lp']},
@@ -2651,8 +2658,8 @@ function cqDraw(){const b=$('#qz');if(!b)return;const back=`<button class="qback
 const EXI={"pick": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"4\" y=\"4\" width=\"16\" height=\"16\"/><circle cx=\"9\" cy=\"9\" r=\"1\"/><circle cx=\"15\" cy=\"15\" r=\"1\"/><circle cx=\"15\" cy=\"9\" r=\"1\"/><circle cx=\"9\" cy=\"15\" r=\"1\"/></svg>", "heard": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 9h4l5-4v14l-5-4H4z\"/><path d=\"M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11\"/></svg>", "stats": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 20V12M10 20V5M15 20V9M20 20v-6\"/></svg>", "timeline": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M12 7v5l3.5 2.5\"/></svg>", "live": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z\"/><path d=\"M14 8v8\" stroke-dasharray=\"2 2\"/></svg>", "graph": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9 3h6M10 3v6.5L4.5 19a1.3 1.3 0 0 0 1.1 2h12.8a1.3 1.3 0 0 0 1.1-2L14 9.5V3\"/><path d=\"M7 15h10\"/></svg>"},GMI={"knowledge": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 6.5C10 5 7 4.5 3 5v13c4-.5 7 0 9 1.5 2-1.5 5-2 9-1.5V5c-4-.5-7 0-9 1.5zM12 6.5v13\"/></svg>", "games": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"2\" y=\"7\" width=\"20\" height=\"10\"/><path d=\"M7 9.5v5M4.5 12h5\"/><circle cx=\"15\" cy=\"11\" r=\".9\"/><circle cx=\"18\" cy=\"13.5\" r=\".9\"/></svg>", "graph": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"3\"/><circle cx=\"4\" cy=\"5\" r=\"1.8\"/><circle cx=\"20\" cy=\"5\" r=\"1.8\"/><circle cx=\"12\" cy=\"21\" r=\"1.8\"/><path d=\"M10 10L5 6M14 10l5-4M12 15v4\"/></svg>", "slice": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 20L16 8l3-4-4 3L3 19z\"/><path d=\"M14 14l2 2M17 11l2 2\"/></svg>", "map": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 21s-7-6.5-7-11a7 7 0 0 1 14 0c0 4.5-7 11-7 11z\"/><circle cx=\"12\" cy=\"10\" r=\"2.5\"/></svg>", "cube": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3l8 4.5v9L12 21l-8-4.5v-9z\"/><path d=\"M4 7.5l8 4.5 8-4.5M12 12v9\"/></svg>", "quiz": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\"/><path d=\"M9 9a3 3 0 1 1 4 2.8c-.7.3-1 .9-1 1.7V15\"/><circle cx=\"12\" cy=\"18.5\" r=\".6\"/></svg>"};
 const SR_IC=`<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/></svg>`,X_IC=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>`;
 function artistsHTML(){
-  return `<div class="seg gmode icseg" role="tablist">${['knowledge','games','quiz'].map(k=>{const t=k[0].toUpperCase()+k.slice(1),on=grMode==k||(k=='games'&&(grMode=='slice'||grMode=='tiles'))||(k=='knowledge'&&['graph','map','cube'].includes(grMode));return `<button class="${on?'on':''}" data-gmode="${k}" role="tab" aria-selected="${on}" aria-label="${t}" title="${t}">${GMI[k]}${on?`<span>${t}</span>`:''}</button>`}).join('')}</div>`+
-    (grMode=='quiz'?'<div id="qz"></div>':grMode=='knowledge'?'<div id="knz"></div>':grMode=='games'?'<div id="gmz"></div>':grMode=='tiles'?'<div id="tlz"></div>':grMode=='map'?mapHTML():grMode=='cube'?cubeHTML():grMode=='slice'?sliceHTML():graphHTML());
+  return `<div class="seg gmode icseg" role="tablist">${['knowledge','games','quiz'].map(k=>{const t=k[0].toUpperCase()+k.slice(1),on=grMode==k||(k=='games'&&(grMode=='slice'||grMode=='tiles'||grMode=='logos'))||(k=='knowledge'&&['graph','map','cube'].includes(grMode));return `<button class="${on?'on':''}" data-gmode="${k}" role="tab" aria-selected="${on}" aria-label="${t}" title="${t}">${GMI[k]}${on?`<span>${t}</span>`:''}</button>`}).join('')}</div>`+
+    (grMode=='quiz'?'<div id="qz"></div>':grMode=='knowledge'?'<div id="knz"></div>':grMode=='games'?'<div id="gmz"></div>':grMode=='tiles'?'<div id="tlz"></div>':grMode=='logos'?'<div id="lgz"></div>':grMode=='map'?mapHTML():grMode=='cube'?cubeHTML():grMode=='slice'?sliceHTML():graphHTML());
 }
 /* Graph, Map, Cube and Slice fill the screen down to the tab bar, so the page itself never scrolls; their info panel sits
    inside the box (under the graph, over the map and the sky). Tapping a panel's title folds it to one line */
@@ -2664,7 +2671,7 @@ function vWire(){document.querySelectorAll('.vinfo,.vov').forEach(el=>{el.classL
   const kb=$('#gkeyb'),kc=$('#gkeyc');if(kb&&kc){const ks=h=>{kc.hidden=h;kb.setAttribute('aria-expanded',!h);kb.classList.toggle('on',!h)};kb.onclick=e=>{e.stopPropagation();ks(!kc.hidden)};$('#gbox').addEventListener('pointerdown',e=>{if(!kc.hidden&&!e.target.closest('#gkeyc,#gkeyb'))ks(true)});}
   const gr=$('#gres');if(gr&&window.ResizeObserver){const ro=new ResizeObserver(()=>vFit());ro.observe(gr)}}
 addEventListener('resize',()=>{if(!$('.vfit'))return;vFit();if($('#slc'))slSize();if($('#msvg'))mapApply();if($('#cbc'))cbKick()});
-function artistsMount(){vFit();vWire();if(wanderT&&grMode!='graph')wanderStop();if(grMode=='quiz')qzDraw();else if(grMode=='knowledge')knDraw();else if(grMode=='games')gmDraw();else if(grMode=='tiles')tlDraw();else if(grMode=='map')mapMount();else if(grMode=='slice')slMount();else if(grMode=='cube')cbMount();else grMount()}
+function artistsMount(){vFit();vWire();if(wanderT&&grMode!='graph')wanderStop();if(grMode=='quiz')qzDraw();else if(grMode=='knowledge')knDraw();else if(grMode=='games')gmDraw();else if(grMode=='tiles')tlDraw();else if(grMode=='logos')lgDraw();else if(grMode=='map')mapMount();else if(grMode=='slice')slMount();else if(grMode=='cube')cbMount();else grMount()}
 
 /* Explore → Lab → Knowledge: Graph, Map and Cube as cards, like Games and Quiz; the fourth is kept for later */
 function knDraw(){const b=$('#knz');if(!b)return;
@@ -2676,11 +2683,77 @@ function knDraw(){const b=$('#knz');if(!b)return;
   b.querySelectorAll('[data-kn]').forEach(e=>e.onclick=()=>{grMode=e.dataset.kn;try{KV.setItem('vinylGraphMode','knowledge')}catch(x){}render()})}
 /* Explore → Lab → Games: four cards like the Quiz page. Slice is the first; the other three are kept for later games */
 function gmDraw(){const b=$('#gmz');if(!b)return;
-  b.innerHTML=`<div class="qcards"><button class="qcard" id="gslice"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20L16 8l3-4-4 3L3 19z"/><path d="M14 14l2 2M17 11l2 2"/></svg><b>Slice</b><span class="qd">Cut selection B, spare A.</span><span class="qf"><span>${slStat.best?`Best ${slStat.best.toLocaleString('sv-SE')}`:'New'}</span><span class="qgo">›</span></span></button><button class="qcard" id="gtiles"><svg viewBox="0 0 30 30" aria-hidden="true">${[...Array(16).keys()].map(i=>i==10?`<rect x="16.5" y="16.5" width="5" height="5"/>`:`<rect x="${2.5+(i%4)*7}" y="${2.5+Math.floor(i/4)*7}" width="5" height="5" class="f"/>`).join('')}</svg><b>Tiles</b><span class="qd">Slide a cover back together.</span><span class="qf"><span>${tlStat.solved?`Best ${tlStat.bestMv} moves`:'New'}</span><span class="qgo">›</span></span></button>${'<div class="qcard qblank" aria-hidden="true"></div>'.repeat(2)}</div>`;
+  b.innerHTML=`<div class="qcards"><button class="qcard" id="gslice"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20L16 8l3-4-4 3L3 19z"/><path d="M14 14l2 2M17 11l2 2"/></svg><b>Slice</b><span class="qd">Cut selection B, spare A.</span><span class="qf"><span>${slStat.best?`Best ${slStat.best.toLocaleString('sv-SE')}`:'New'}</span><span class="qgo">›</span></span></button><button class="qcard" id="gtiles"><svg viewBox="0 0 30 30" aria-hidden="true">${[...Array(16).keys()].map(i=>i==10?`<rect x="16.5" y="16.5" width="5" height="5"/>`:`<rect x="${2.5+(i%4)*7}" y="${2.5+Math.floor(i/4)*7}" width="5" height="5" class="f"/>`).join('')}</svg><b>Tiles</b><span class="qd">Slide a cover back together.</span><span class="qf"><span>${tlStat.solved?`Best ${tlStat.bestMv} moves`:'New'}</span><span class="qgo">›</span></span></button><button class="qcard" id="glogos"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><circle cx="12" cy="12" r=".7" class="f"/></svg><b>Label logos</b><span class="qd">Name the label from its logo.</span><span class="qf"><span>${lgStat.best?`Best ${lgStat.best}/20`:'New'}</span><span class="qgo">›</span></span></button><div class="qcard qblank" aria-hidden="true"></div></div>`;
   const g=b.querySelector('.qcards'),top=g.getBoundingClientRect().top+scrollY,pb=parseFloat(getComputedStyle(document.body).paddingBottom)||0;
   g.style.height=Math.max(300,innerHeight-top-pb)+'px';
   $('#gslice').onclick=()=>{grMode='slice';try{KV.setItem('vinylGraphMode','games')}catch(e){}render()};
-  $('#gtiles').onclick=()=>{grMode='tiles';try{KV.setItem('vinylGraphMode','games')}catch(e){}render()}}
+  $('#gtiles').onclick=()=>{grMode='tiles';try{KV.setItem('vinylGraphMode','games')}catch(e){}render()};
+  $('#glogos').onclick=()=>{grMode='logos';lg=null;try{KV.setItem('vinylGraphMode','games')}catch(e){}render()}}
+/* Explore → Lab → Games → Label logos: five logos of labels in your collection, blurred at first and sharper after each
+   wrong guess; points go 4, 3, 2, 1. The logos are Wikidata's (property P154, images on Wikimedia Commons): one query
+   fetches every label there that has a logo, kept on the phone and matched to your labels by name here, so nothing of the
+   collection is sent. It's fetched again after 90 days. Wrong answers are other labels of yours, from the same genre and
+   era when there are enough */
+let lgStat={best:0,games:0};try{Object.assign(lgStat,JSON.parse(KV.getItem('vinylLogoGame')||'{}'))}catch(e){}
+let lgDB=null;try{lgDB=JSON.parse(KV.getItem('vinylLogos')||'null')}catch(e){}
+let lg=null;const LG_BLUR=[14,8,3,0],LG_AGE=90*864e5;
+async function lgFetch(){
+  const q='SELECT ?l ?name ?logo WHERE { { ?l wdt:P1955 [] } UNION { ?l wdt:P31/wdt:P279* wd:Q18127 } ?l wdt:P154 ?logo . ?l rdfs:label ?name . FILTER(LANG(?name)="en") }';
+  const j=await wdJSON('https://query.wikidata.org/sparql?format=json&query='+encodeURIComponent(q));
+  // one logo per label name; a name that two different labels share is left out, since it can't be told apart by name
+  const by={},bad=new Set();(j.results.bindings||[]).forEach(b=>{const k=labKey(b.name.value),qid=b.l.value.split('/').pop();if(!k)return;
+    const f=decodeURIComponent(b.logo.value.split('/Special:FilePath/').pop());
+    if(by[k]&&by[k][0]!=qid)bad.add(k);else if(!by[k])by[k]=[qid,f]});
+  bad.forEach(k=>delete by[k]);lgDB={at:Date.now(),l:by};try{KV.setItem('vinylLogos',JSON.stringify(lgDB))}catch(e){}}
+const lgURL=f=>'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(f)+'?width=500';
+// your labels: name as you have it most often, records (one per album), main genre and middle year
+function lgLabels(){const m=new Map();recs.forEach(r=>{if(isVarious(artKey(artName(r.artist))))return;
+    uniqList(r.label).split(', ').forEach(x=>{const k=labKey(x);if(!k||/^(not on label|no label|self released|white label|unknown)/.test(k))return;
+      let o=m.get(k);if(!o){o={k,names:{},rs:new Map(),g:{},y:[]};m.set(k,o)}const nm=x.replace(/\s*\(\d+\)\s*$/,'');o.names[nm]=(o.names[nm]||0)+1;
+      const sk=smKey(r);if(!o.rs.has(sk)){o.rs.set(sk,r);const g=gkey(r);if(g)o.g[g]=(o.g[g]||0)+1;const y=+(origY(r)||r.year)||0;if(y)o.y.push(y)}})});
+  m.forEach(o=>{o.name=Object.entries(o.names).sort((a,b)=>b[1]-a[1])[0][0];o.n=o.rs.size;o.gen=Object.entries(o.g).sort((a,b)=>b[1]-a[1])[0]?.[0]||'';
+    o.y.sort((a,b)=>a-b);o.mid=o.y[o.y.length>>1]||0});return m}
+const lgImg=u=>new Promise(res=>{const i=new Image(),t=setTimeout(()=>res(null),12000);i.onload=()=>{clearTimeout(t);res(i.naturalWidth>1?i:null)};i.onerror=()=>{clearTimeout(t);res(null)};i.src=u});
+async function lgStart(){const game={loading:true,msg:'Picking five logos…'};lg=game;lgDraw();
+  if(!lgDB||!lgDB.l||Date.now()-lgDB.at>LG_AGE){game.msg='Fetching label logos from Wikidata. This happens once, and takes a few seconds…';lgDraw();
+    try{await lgFetch()}catch(e){if(lg!==game)return;if(!lgDB){lg={fail:e=='net'?"Couldn't reach Wikidata. Check that you're online.":'Wikidata is busy right now. Try again in a minute.',retry:true};lgDraw();return}}}
+  if(lg!==game)return;
+  const L=lgLabels(),have=[...L.values()].filter(o=>lgDB.l[o.k]);
+  if(have.length<8){lg={fail:`Only ${have.length} of your labels have a logo on Wikidata. The game needs at least eight.`};lgDraw();return}
+  // labels with more of your records first, so the logos are ones you've seen
+  const pool=[...shuf(have.filter(o=>o.n>=3)),...shuf(have.filter(o=>o.n<3))],all=[...L.values()].filter(o=>o.n>=2).length>=8?[...L.values()].filter(o=>o.n>=2):[...L.values()];
+  const wrong=a=>{const seen=new Set([a.k,fold(a.name)]),pick=[],tiers=[o=>o.gen&&o.gen==a.gen&&a.mid&&Math.abs(o.mid-a.mid)<=12,o=>o.gen&&o.gen==a.gen,()=>true];
+    for(const t of tiers){shuf(all.filter(o=>!seen.has(o.k)&&!seen.has(fold(o.name))&&t(o))).forEach(o=>{if(pick.length<3&&!seen.has(o.k)){seen.add(o.k);seen.add(fold(o.name));pick.push(o)}});if(pick.length>=3)break}return pick};
+  const qs=[];for(const a of pool){if(qs.length>=5||lg!==game)break;const im=await lgImg(lgURL(lgDB.l[a.k][1]));if(!im)continue;const w=wrong(a);if(w.length<3)continue;
+    qs.push({a,u:im.src,opts:shuf([a,...w]),step:0,done:false,pick:null,wrong:[]})}
+  if(lg!==game)return;
+  if(!qs.length){lg={fail:"Couldn't load any logos right now. Check that you're online.",retry:true};lgDraw();return}
+  lg={qs,i:0,score:0};lgDraw()}
+function lgDraw(){const b=$('#lgz');if(!b)return;const back=`<button class="qback" data-gmode="games">‹ Games</button>`;
+  if(!lg){b.innerHTML=back;lgStart();return}
+  if(lg.loading){b.innerHTML=`${back}<b class="qtt">Label logos</b><p class="mute" style="margin:8px 0 0">${esc(lg.msg)}</p>`;return}
+  if(lg.fail){b.innerHTML=`${back}<b class="qtt">Label logos</b><p class="mute" style="margin:8px 0 12px">${esc(lg.fail)}</p>${lg.retry?'<button class="btn pri" id="lgagain">Try again</button>':''}`;if($('#lgagain'))$('#lgagain').onclick=()=>{lg=null;lgDraw()};return}
+  const N=lg.qs.length;
+  if(lg.i>=N){const max=N*4;if(lg.was==null){lg.was=lgStat.best||0;lgStat.best=Math.max(lg.was,lg.score);lgStat.games++;try{KV.setItem('vinylLogoGame',JSON.stringify(lgStat))}catch(e){}}const was=lg.was;
+    b.innerHTML=`${back}<b class="qtt" style="font-size:22px">${lg.score} of ${max} points</b><p class="mute">${lg.score>=was?'Your best so far.':`Your best is ${was}.`}</p><button class="btn pri" id="lgagain">Five new logos</button>`;
+    $('#lgagain').onclick=()=>{lg=null;lgDraw()};return}
+  const q=lg.qs[lg.i],a=q.a,pts=4-q.step;
+  let h=`${back}<p class="mute" style="margin:0 0 6px;display:flex;justify-content:space-between"><span>Logo ${lg.i+1} of ${N}</span><span>Score ${lg.score}</span></p>
+    <div class="qprog">${lg.qs.map((x,i)=>`<i class="${i<lg.i||x.done?(x.pick===x.a?'ok':'no'):''}"></i>`).join('')}</div>
+    <div class="lgp"><img src="${esc(q.u)}" alt="${q.done?esc(a.name)+' logo':'A label logo'}" style="filter:blur(${q.done?0:LG_BLUR[q.step]}px)"></div>`;
+  if(!q.done){h+=`<div class="cqsteps">${[0,1,2,3].map(i=>`<i class="${i<=q.step?'on':''}"></i>`).join('')}</div><p class="cqres">${['Blurred','Less blurred','Nearly sharp','Sharp'][q.step]} · worth ${plur(pts,'point')}</p>
+    <div class="lgo">${q.opts.map((o,i)=>`<button class="lga${q.wrong.includes(o)?' no':''}" data-lgi="${i}"${q.wrong.includes(o)?' disabled':''}><span>${'ABCD'[i]}</span>${esc(o.name)}</button>`).join('')}</div>`}
+  else{const rs=[...a.rs.values()].sort((x,y)=>(+(origY(x)||x.year)||0)-(+(origY(y)||y.year)||0)),y0=a.y[0],y1=a.y[a.y.length-1],shown=shuf(rs.slice()).slice(0,3);
+    h+=`<div class="tlinfo"><b>${esc(a.name)}${q.got?` <i class="cqpts">+${q.got}</i>`:''}</b><em>${q.pick===a?'':`Not ${esc(q.pick.name)}. `}${plur(a.n,'album')} of yours${y0?` · ${y0==y1?y0:y0+'–'+y1}`:''}</em></div>
+    <div class="lgr">${shown.map(r=>{const c=cov[ridOf(r)];return `<button data-lgrec="${esc(r.id)}"><i${c&&c.u?` style="background-image:url(${esc(c.u)})"`:''}></i><span>${esc(r.title)}<em>${esc(artName(r.artist))}${origY(r)||r.year?' · '+esc(String(origY(r)||r.year)):''}</em></span></button>`}).join('')}</div>
+    <div class="cqrow"><button class="btn" data-mshow="lab:${esc(a.k)}" style="flex:none;padding:12px 14px">All ${a.n}</button><button class="btn pri" id="lgnext">${lg.i<N-1?'Next logo':'See the score'}</button></div>`}
+  b.innerHTML=h;
+  b.querySelectorAll('[data-lgi]').forEach(e=>e.onclick=()=>{if(q.done)return;const o=q.opts[+e.dataset.lgi];
+    if(o===a){q.done=true;q.pick=o;q.got=4-q.step;lg.score+=q.got}
+    else{q.wrong.push(o);if(q.step<3)q.step++;else{q.done=true;q.pick=o;q.got=0}}
+    lgDraw()});
+  b.querySelectorAll('[data-lgrec]').forEach(e=>e.onclick=()=>openRecSheet(e.dataset.lgrec));
+  if($('#lgnext'))$('#lgnext').onclick=()=>{lg.i++;lgDraw();window.scrollTo(0,0)}}
 /* Explore → Lab → Games → Tiles: one of your covers cut into a 4×4 sliding puzzle with one tile missing. It's shuffled
    with real slides from the solved board, so it can always be solved. Tap a tile in the gap's row or column to slide it
    (and the ones between) over; hold the board to see the whole cover. A game in progress stays when you leave Tiles */
