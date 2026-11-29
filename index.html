@@ -117,10 +117,17 @@ input[type=checkbox]{accent-color:var(--y)}
 .mlist em{font-style:normal;color:var(--mute)}.mnight{padding:7px 0;border-bottom:1px solid var(--line);font-size:12px;line-height:1.5}.mnight span{display:block;color:var(--mute)}
 .mnight button{display:inline;width:auto;padding:0;border:0;color:var(--hl-t);text-decoration:underline dotted;font:inherit}.mnight i{font-style:normal}.seg.gmode button{min-height:34px;border-left-width:2px;font-size:11px;letter-spacing:.14em}
 .seg.gmode button.on{background:var(--ink);color:var(--bg);box-shadow:none}
-#qz{margin-top:14px}
+#qz,#gmz{margin-top:14px}
 .qcards{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:10px;min-height:300px}
 .qcard{display:flex;flex-direction:column;align-items:flex-start;min-width:0;padding:14px;background:var(--ink);color:var(--bg);border:0;text-align:left;font-family:var(--sans,system-ui),system-ui,sans-serif;transition:transform .1s}
 .qcard:active{transform:scale(.97)}.qcard.qblank{opacity:.18}
+#tlz{margin-top:14px}.tlhd{display:flex;justify-content:space-between;margin:8px 0 6px;color:var(--mute);font:600 11px/1 var(--mono);text-transform:uppercase;letter-spacing:.1em}
+.tlb{position:relative;width:100%;max-width:420px;margin:0 auto;aspect-ratio:1;background:var(--bg);border:2px solid var(--line2);border-top-color:var(--hl);touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
+.tlt{position:absolute;width:25%;height:25%;background-size:400% 400%;box-shadow:inset 0 0 0 1px var(--bg);transition:left .12s,top .12s,box-shadow .4s}
+.tlt.e{opacity:0;transition:opacity .5s}.tlb.done .tlt{box-shadow:none}.tlb.done .tlt.e{opacity:1}
+.tlpk{position:absolute;inset:0;background-size:cover;opacity:0;pointer-events:none;transition:opacity .15s}.tlb.peek .tlpk{opacity:1}
+.tlinfo{margin:10px 0 0}.tlinfo b{display:block;font:700 16px/1.25 system-ui,-apple-system,sans-serif}.tlinfo em{font-style:normal;color:var(--mute)}
+.tlok{margin:8px 0 0;color:var(--hl-t);font:600 12px/1.3 var(--mono)}
 .qcard svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:1.8;flex:none}.qcard svg .f{fill:currentColor;stroke:none}.qcard svg rect.f{stroke:none}
 .qcard>b{margin-top:12px;font:700 19px/1.15 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:-.01em}
 .qcard .qd{margin-top:5px;font:400 13px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;opacity:.65}
@@ -519,7 +526,9 @@ label.ck input{width:20px;height:20px}
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='hidden')flush()});
   addEventListener('pagehide',()=>flush());
   let started=false;
-  const start=kv=>{if(started)return;started=true;window.KV=kv;const m=document.getElementById('crate-main'),sc=document.createElement('script');sc.textContent=m.textContent;document.body.appendChild(sc)};
+  // the database can answer before the browser has read the whole main script, so wait for the page; a cut-off copy won't run
+  const start=kv=>{if(started)return;started=true;window.KV=kv;const go=()=>{const m=document.getElementById('crate-main'),sc=document.createElement('script');sc.textContent=m.textContent;document.body.appendChild(sc)};
+    document.readyState=='loading'?document.addEventListener('DOMContentLoaded',go,{once:true}):go()};
   let rq;try{rq=indexedDB.open('crate',1)}catch(e){return start(lsKV)}
   rq.onupgradeneeded=()=>rq.result.createObjectStore('kv');
   rq.onerror=rq.onblocked=()=>start(lsKV);
@@ -536,7 +545,7 @@ label.ck input{width:20px;height:20px}
 })();
 </script>
 <script id="crate-main" type="text/x-crate">
-const APP_VERSION=113,APP_DATE='29 Nov 2026';
+const APP_VERSION=114,APP_DATE='29 Nov 2026';
 const COVER_CACHE='vinyl-covers-2'; // must match COVERS in sw.js
 const DEFAULT_LOCS=[
  {id:'kallax',name:'Kallax shelf',mode:'grid',cols:3,rows:4,cap:0,formats:['lp']},
@@ -2642,8 +2651,8 @@ function cqDraw(){const b=$('#qz');if(!b)return;const back=`<button class="qback
 const EXI={"pick": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"4\" y=\"4\" width=\"16\" height=\"16\"/><circle cx=\"9\" cy=\"9\" r=\"1\"/><circle cx=\"15\" cy=\"15\" r=\"1\"/><circle cx=\"15\" cy=\"9\" r=\"1\"/><circle cx=\"9\" cy=\"15\" r=\"1\"/></svg>", "heard": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 9h4l5-4v14l-5-4H4z\"/><path d=\"M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11\"/></svg>", "stats": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 20V12M10 20V5M15 20V9M20 20v-6\"/></svg>", "timeline": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M12 7v5l3.5 2.5\"/></svg>", "live": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z\"/><path d=\"M14 8v8\" stroke-dasharray=\"2 2\"/></svg>", "graph": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"6\" cy=\"6\" r=\"2.5\"/><circle cx=\"18\" cy=\"9\" r=\"2.5\"/><circle cx=\"9\" cy=\"18\" r=\"2.5\"/><path d=\"M8 7l8 2M7 8l2 8M16 11l-5 5\"/></svg>"},GMI={"games": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"2\" y=\"7\" width=\"20\" height=\"10\"/><path d=\"M7 9.5v5M4.5 12h5\"/><circle cx=\"15\" cy=\"11\" r=\".9\"/><circle cx=\"18\" cy=\"13.5\" r=\".9\"/></svg>", "graph": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"3\"/><circle cx=\"4\" cy=\"5\" r=\"1.8\"/><circle cx=\"20\" cy=\"5\" r=\"1.8\"/><circle cx=\"12\" cy=\"21\" r=\"1.8\"/><path d=\"M10 10L5 6M14 10l5-4M12 15v4\"/></svg>", "slice": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 20L16 8l3-4-4 3L3 19z\"/><path d=\"M14 14l2 2M17 11l2 2\"/></svg>", "map": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 21s-7-6.5-7-11a7 7 0 0 1 14 0c0 4.5-7 11-7 11z\"/><circle cx=\"12\" cy=\"10\" r=\"2.5\"/></svg>", "cube": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3l8 4.5v9L12 21l-8-4.5v-9z\"/><path d=\"M4 7.5l8 4.5 8-4.5M12 12v9\"/></svg>", "quiz": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\"/><path d=\"M9 9a3 3 0 1 1 4 2.8c-.7.3-1 .9-1 1.7V15\"/><circle cx=\"12\" cy=\"18.5\" r=\".6\"/></svg>"};
 const SR_IC=`<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/></svg>`,X_IC=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>`;
 function artistsHTML(){
-  return `<div class="seg gmode icseg" role="tablist">${['graph','map','cube','games','quiz'].map(k=>{const t=k[0].toUpperCase()+k.slice(1),on=grMode==k||(k=='games'&&grMode=='slice');return `<button class="${on?'on':''}" data-gmode="${k}" role="tab" aria-selected="${on}" aria-label="${t}" title="${t}">${GMI[k]}${on?`<span>${t}</span>`:''}</button>`}).join('')}</div>`+
-    (grMode=='quiz'?'<div id="qz"></div>':grMode=='games'?'<div id="gmz"></div>':grMode=='map'?mapHTML():grMode=='cube'?cubeHTML():grMode=='slice'?sliceHTML():graphHTML());
+  return `<div class="seg gmode icseg" role="tablist">${['graph','map','cube','games','quiz'].map(k=>{const t=k[0].toUpperCase()+k.slice(1),on=grMode==k||(k=='games'&&(grMode=='slice'||grMode=='tiles'));return `<button class="${on?'on':''}" data-gmode="${k}" role="tab" aria-selected="${on}" aria-label="${t}" title="${t}">${GMI[k]}${on?`<span>${t}</span>`:''}</button>`}).join('')}</div>`+
+    (grMode=='quiz'?'<div id="qz"></div>':grMode=='games'?'<div id="gmz"></div>':grMode=='tiles'?'<div id="tlz"></div>':grMode=='map'?mapHTML():grMode=='cube'?cubeHTML():grMode=='slice'?sliceHTML():graphHTML());
 }
 /* Graph, Map, Cube and Slice fill the screen down to the tab bar, so the page itself never scrolls; their info panel sits
    inside the box (under the graph, over the map and the sky). Tapping a panel's title folds it to one line */
@@ -2655,14 +2664,69 @@ function vWire(){document.querySelectorAll('.vinfo,.vov').forEach(el=>{el.classL
   const kb=$('#gkeyb'),kc=$('#gkeyc');if(kb&&kc){const ks=h=>{kc.hidden=h;kb.setAttribute('aria-expanded',!h);kb.classList.toggle('on',!h)};kb.onclick=e=>{e.stopPropagation();ks(!kc.hidden)};$('#gbox').addEventListener('pointerdown',e=>{if(!kc.hidden&&!e.target.closest('#gkeyc,#gkeyb'))ks(true)});}
   const gr=$('#gres');if(gr&&window.ResizeObserver){const ro=new ResizeObserver(()=>vFit());ro.observe(gr)}}
 addEventListener('resize',()=>{if(!$('.vfit'))return;vFit();if($('#slc'))slSize();if($('#msvg'))mapApply();if($('#cbc'))cbKick()});
-function artistsMount(){vFit();vWire();if(wanderT&&grMode!='graph')wanderStop();if(grMode=='quiz')qzDraw();else if(grMode=='games')gmDraw();else if(grMode=='map')mapMount();else if(grMode=='slice')slMount();else if(grMode=='cube')cbMount();else grMount()}
+function artistsMount(){vFit();vWire();if(wanderT&&grMode!='graph')wanderStop();if(grMode=='quiz')qzDraw();else if(grMode=='games')gmDraw();else if(grMode=='tiles')tlDraw();else if(grMode=='map')mapMount();else if(grMode=='slice')slMount();else if(grMode=='cube')cbMount();else grMount()}
 
 /* Explore → Artists → Games: four cards like the Quiz page. Slice is the first; the other three are kept for later games */
 function gmDraw(){const b=$('#gmz');if(!b)return;
-  b.innerHTML=`<div class="qcards"><button class="qcard" id="gslice"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20L16 8l3-4-4 3L3 19z"/><path d="M14 14l2 2M17 11l2 2"/></svg><b>Slice</b><span class="qd">Cut selection B, spare A.</span><span class="qf"><span>${slStat.best?`Best ${slStat.best.toLocaleString('sv-SE')}`:'New'}</span><span class="qgo">›</span></span></button>${'<div class="qcard qblank" aria-hidden="true"></div>'.repeat(3)}</div>`;
+  b.innerHTML=`<div class="qcards"><button class="qcard" id="gslice"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20L16 8l3-4-4 3L3 19z"/><path d="M14 14l2 2M17 11l2 2"/></svg><b>Slice</b><span class="qd">Cut selection B, spare A.</span><span class="qf"><span>${slStat.best?`Best ${slStat.best.toLocaleString('sv-SE')}`:'New'}</span><span class="qgo">›</span></span></button><button class="qcard" id="gtiles"><svg viewBox="0 0 30 30" aria-hidden="true">${[...Array(16).keys()].map(i=>i==10?`<rect x="16.5" y="16.5" width="5" height="5"/>`:`<rect x="${2.5+(i%4)*7}" y="${2.5+Math.floor(i/4)*7}" width="5" height="5" class="f"/>`).join('')}</svg><b>Tiles</b><span class="qd">Slide a cover back together.</span><span class="qf"><span>${tlStat.solved?`Best ${tlStat.bestMv} moves`:'New'}</span><span class="qgo">›</span></span></button>${'<div class="qcard qblank" aria-hidden="true"></div>'.repeat(2)}</div>`;
   const g=b.querySelector('.qcards'),top=g.getBoundingClientRect().top+scrollY,pb=parseFloat(getComputedStyle(document.body).paddingBottom)||0;
   g.style.height=Math.max(300,innerHeight-top-pb)+'px';
-  $('#gslice').onclick=()=>{grMode='slice';try{KV.setItem('vinylGraphMode','games')}catch(e){}render()}}
+  $('#gslice').onclick=()=>{grMode='slice';try{KV.setItem('vinylGraphMode','games')}catch(e){}render()};
+  $('#gtiles').onclick=()=>{grMode='tiles';try{KV.setItem('vinylGraphMode','games')}catch(e){}render()}}
+/* Explore → Artists → Games → Tiles: one of your covers cut into a 4×4 sliding puzzle with one tile missing. It's shuffled
+   with real slides from the solved board, so it can always be solved. Tap a tile in the gap's row or column to slide it
+   (and the ones between) over; hold the board to see the whole cover. A game in progress stays when you leave Tiles */
+let tlStat={games:0,solved:0,bestMv:0,bestT:0};try{Object.assign(tlStat,JSON.parse(KV.getItem('vinylTiles')||'{}'))}catch(e){}
+let tl=null,tlTick=0;
+const tlTime=ms=>{const t=Math.round(ms/1000);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+function tlShuffle(){const o=[...Array(16).keys()];let e=15,prev=-1;
+  for(let i=0;i<300||o.every((v,j)=>v==j);i++){const r=e>>2,c=e&3,n=[];if(r)n.push(e-4);if(r<3)n.push(e+4);if(c)n.push(e-1);if(c<3)n.push(e+1);
+    const k=n.filter(x=>x!=prev),j=k[Math.floor(Math.random()*k.length)];[o[e],o[j]]=[o[j],o[e]];prev=e;e=j}
+  return o}
+async function tlStart(){const pool=shuf(cqPool());if(!pool.length){tl={fail:'Tiles needs albums with a saved cover. Turn covers on (Data → Lookups) and browse your records for a while.'};tlDraw();return}
+  const game={loading:true};tl=game;tlDraw();
+  for(const r of pool.slice(0,12)){const im=await cqImage(r);if(tl!==game)return;if(!im)continue;
+    const c=document.createElement('canvas');c.width=c.height=Math.min(600,im.width);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+    let url;try{url=c.toDataURL('image/jpeg',.88)}catch(e){continue}
+    tl={r,url,o:tlShuffle(),mv:0,t0:0,t1:0,done:false};tlStat.games++;tlSave();tlDraw();return}
+  tl={fail:"Couldn't load a cover right now. Check that you're online.",retry:true};tlDraw()}
+const tlSave=()=>{try{KV.setItem('vinylTiles',JSON.stringify(tlStat))}catch(e){}};
+function tlPlace(){const b=$('#tlb');if(!b)return;b.classList.toggle('done',tl.done);
+  b.querySelectorAll('.tlt').forEach(t=>{const i=tl.o.indexOf(+t.dataset.v);t.style.left=(i%4)*25+'%';t.style.top=(i>>2)*25+'%'});
+  const m=$('#tlmv');if(m)m.textContent=plur(tl.mv,'move')}
+function tlMove(i){if(tl.done)return;const e=tl.o.indexOf(15);if(i==e)return;
+  let step;if((i>>2)==(e>>2))step=i>e?1:-1;else if((i&3)==(e&3))step=i>e?4:-4;else return;
+  if(!tl.t0)tl.t0=Date.now();
+  for(let k=e;k!=i;k+=step){[tl.o[k],tl.o[k+step]]=[tl.o[k+step],tl.o[k]];tl.mv++}
+  if(tl.o.every((v,j)=>v==j)){tl.done=true;tl.t1=Date.now();const t=tl.t1-tl.t0;tl.newMv=!tlStat.bestMv||tl.mv<tlStat.bestMv;tl.newT=!tlStat.bestT||t<tlStat.bestT;
+    tlStat.solved++;if(tl.newMv)tlStat.bestMv=tl.mv;if(tl.newT)tlStat.bestT=t;tlSave();tlPlace();setTimeout(tlDraw,450);return}
+  tlPlace()}
+function tlDraw(){const b=$('#tlz');if(!b)return;clearInterval(tlTick);
+  const back=`<button class="qback" data-gmode="games">‹ Games</button>`;
+  if(!tl){b.innerHTML=back;tlStart();return}
+  if(tl.loading){b.innerHTML=`${back}<p class="mute" style="margin:8px 0 0">Picking one of your covers…</p>`;return}
+  if(tl.fail){b.innerHTML=`${back}<p class="mute" style="margin:8px 0 12px">${esc(tl.fail)}</p>${tl.retry?'<button class="btn pri" id="tlnew">Try again</button>':''}`;if($('#tlnew'))$('#tlnew').onclick=()=>{tl=null;tlDraw()};return}
+  const r=tl.r,y=origY(r)||r.year,tiles=[...Array(16).keys()].map(v=>`<div class="tlt${v==15?' e':''}" data-v="${v}" style="background-image:url(${tl.url});background-position:${(v%4)*100/3}% ${(v>>2)*100/3}%"></div>`).join('');
+  b.innerHTML=`${back}<div class="tlhd"><span id="tlmv">${plur(tl.mv,'move')}</span><span id="tltm">${tlTime(tl.t0?(tl.t1||Date.now())-tl.t0:0)}</span></div>
+    <div class="tlb${tl.done?' done':''}" id="tlb" role="img" aria-label="${tl.done?'The cover':'A sliding puzzle of an album cover'}">${tiles}<div class="tlpk" style="background-image:url(${tl.url})"></div></div>`+
+    (tl.done?`<div class="tlinfo"><b>${esc(r.title)}</b><em>${esc(artName(r.artist))}${y?' · '+esc(String(y)):''}</em></div>
+      <p class="tlok">Solved in ${plur(tl.mv,'move')} · ${tlTime(tl.t1-tl.t0)}</p>
+      <p class="mute" style="margin:4px 0 0;font-size:12px">${tl.newMv&&tl.newT?'Your best yet, in moves and time.':tl.newMv?'Your fewest moves yet.':tl.newT?'Your fastest yet.':`Best ${plur(tlStat.bestMv,'move')} · ${tlTime(tlStat.bestT)}`}</p>
+      <div class="cqrow"><button class="btn cqib" id="tlcard" aria-label="Open the card" title="Open the card"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="13" height="14"/><path d="M16 7.2a5 5 0 0 1 0 9.6"/><circle cx="16" cy="12" r="1"/></svg></button>
+      <button class="btn pri" id="tlnew">New cover</button>
+      <button class="btn cqib${r.nx?' on':''}" id="tlnx" aria-pressed="${!!r.nx}" aria-label="${r.nx?'In play next':'Play next'}" title="${r.nx?'In play next':'Play next'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5l8 5-8 5zM15 7h6M15 12h6M4 19h17"/></svg></button></div>`
+    :`<p class="cqres">Tap a tile in the gap's row or column · hold to peek</p><div class="cqrow"><button class="btn" id="tlshuf" style="flex:1">Shuffle</button><button class="btn" id="tlnew" style="flex:1">New cover</button></div>`);
+  tlPlace();
+  $('#tlnew').onclick=()=>{tl=null;tlDraw()};
+  if($('#tlshuf'))$('#tlshuf').onclick=()=>{Object.assign(tl,{o:tlShuffle(),mv:0,t0:0,t1:0});tlDraw()};
+  if($('#tlcard'))$('#tlcard').onclick=()=>openRecSheet(r.id);
+  if($('#tlnx'))$('#tlnx').onclick=()=>{r.nx=r.nx?0:Date.now();save();tlDraw()};
+  // a tap slides; a hold shows the whole cover until you let go
+  const bd=$('#tlb');let hold=0,peeked=false,down=null;
+  bd.onpointerdown=e=>{down=e.target.closest('.tlt');peeked=false;clearTimeout(hold);hold=setTimeout(()=>{peeked=true;bd.classList.add('peek')},300)};
+  bd.onpointerup=()=>{clearTimeout(hold);if(peeked){bd.classList.remove('peek');return}if(down&&!tl.done)tlMove(tl.o.indexOf(+down.dataset.v));down=null};
+  bd.onpointercancel=bd.onpointerleave=()=>{clearTimeout(hold);bd.classList.remove('peek');down=null};bd.oncontextmenu=e=>e.preventDefault();
+  if(!tl.done)tlTick=setInterval(()=>{const t=$('#tltm');if(!t||!tl||tl.done){clearInterval(tlTick);return}if(tl.t0)t.textContent=tlTime(Date.now()-tl.t0)},1000)}
 /* Explore → Artists → Games → Slice: a silly game built on your selections. Album covers fly up from the bottom; slice the ones
    in selection B with a swipe, and spare selection A: slicing one of those ends the game at once. Slicing any other
    album, or letting a B fall, costs one of three lives. Covers not seen yet are drawn as text cards until they load */
