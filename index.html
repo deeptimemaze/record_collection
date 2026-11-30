@@ -124,7 +124,7 @@ input[type=checkbox]{accent-color:var(--y)}
 .qdots{display:flex;justify-content:center;gap:4px;padding:6px 0 0}.qdots button{width:28px;height:18px;padding:0;background:none;border:0;display:flex;align-items:center;justify-content:center}
 .qdots button::after{content:"";width:16px;height:3px;background:var(--line2)}.qdots button.on::after{background:var(--hl)}
 .qcard:active{transform:scale(.97)}.qcard.qblank{opacity:.18}
-#tlz,#lgz,#tmz{margin-top:14px}.tlhd{display:flex;justify-content:space-between;margin:8px 0 6px;color:var(--mute);font:600 11px/1 var(--mono);text-transform:uppercase;letter-spacing:.1em}
+#tlz,#lgz,#tmz,#wtz{margin-top:14px}.tlhd{display:flex;justify-content:space-between;margin:8px 0 6px;color:var(--mute);font:600 11px/1 var(--mono);text-transform:uppercase;letter-spacing:.1em}
 .tlb{position:relative;width:100%;max-width:420px;margin:0 auto;aspect-ratio:1;background:var(--bg);border:2px solid var(--line2);border-top-color:var(--hl);touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
 .tlt{position:absolute;width:25%;height:25%;background-size:400% 400%;box-shadow:inset 0 0 0 1px var(--bg);transition:left .12s,top .12s,box-shadow .4s}
 .tlt.e{opacity:0;transition:opacity .5s}.tlb.done .tlt{box-shadow:none}.tlb.done .tlt.e{opacity:1}
@@ -149,6 +149,9 @@ input[type=checkbox]{accent-color:var(--y)}
 .tmi i{width:36px;height:36px;flex:none;background:var(--line2) center/cover}.tmi em{display:block;font-style:normal;color:var(--mute);font-size:12px}
 .tmg{display:block;width:100%;margin:3px 0;padding:8px;background:none;border:1px dashed var(--mute);color:var(--mute);font:600 11px/1.2 var(--mono);text-transform:uppercase;letter-spacing:.06em}
 .tmg:active{border-color:var(--hl);color:var(--hl-t)}
+.wtp{position:relative;aspect-ratio:4/3;max-height:36vh;width:100%;overflow:hidden;background:var(--line2);border-top:2px solid var(--hl)}
+.wtp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .4s cubic-bezier(.22,.75,.25,1)}
+.wtc{margin:6px 0 0;color:var(--mute);font-size:10px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tlok{margin:8px 0 0;color:var(--hl-t);font:600 12px/1.3 var(--mono)}
 .qcard svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:1.8;flex:none}.qcard svg .f{fill:currentColor;stroke:none}.qcard svg rect.f{stroke:none}
 .qcard>b{margin-top:12px;font:700 19px/1.15 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:-.01em}
@@ -570,7 +573,7 @@ label.ck input{width:20px;height:20px}
 })();
 </script>
 <script id="crate-main" type="text/x-crate">
-const APP_VERSION=119,APP_DATE='29 Nov 2026';
+const APP_VERSION=120,APP_DATE='29 Nov 2026';
 const COVER_CACHE='vinyl-covers-2'; // must match COVERS in sw.js
 const DEFAULT_LOCS=[
  {id:'kallax',name:'Kallax shelf',mode:'grid',cols:3,rows:4,cap:0,formats:['lp']},
@@ -2504,6 +2507,95 @@ function qzQuestions(){
   return out.length>=3?{qs:out,i:0,res:[]}:null;
 }
 const qzName=(id,plain)=>plain?id:grData().n.get(id).name;
+/* Explore → Lab → Quiz → Who's that? (the second Quiz page): five photos of artists, producers and remixers in your
+   collection, each with four names. A photo starts as a close-up near its middle and widens with each wrong guess; points
+   go 4, 3, 2, 1. The four names are all people or all groups, so the head count gives nothing away, and from similar genres
+   and years when there are enough.
+   Photos are Wikidata's (P18, on Wikimedia Commons). Artists use the Wikidata ID the artist-connections lookup saved;
+   producers and remixers are found by their Discogs ID (P1953) from your records' credits. Only those IDs go to Wikidata.
+   Which file belongs to whom is kept on the phone (asked again after 180 days); the pictures load as you play, and each
+   shows its photographer and licence, as Commons asks */
+let wtStat={best:0,games:0};try{Object.assign(wtStat,JSON.parse(KV.getItem('vinylWhoGame')||'{}'))}catch(e){}
+let wtDB={at:0,a:{},d:{}};try{Object.assign(wtDB,JSON.parse(KV.getItem('vinylPhotos')||'{}'))}catch(e){}
+let wt=null;const WT_Z=[3.2,2.1,1.4,1],WT_AGE=180*864e5;
+const wtSave=()=>{try{KV.setItem('vinylPhotos',JSON.stringify(wtDB))}catch(e){}};
+// everyone who can be asked about or offered as a wrong answer: your artists (person or group) and the people in your credits
+function wtPeople(){const by=new Map(),ak=new Set(),rec=(o,r)=>{const sk=smKey(r);if(!o.rs.has(sk)){o.rs.set(sk,r);const g=gkey(r);if(g)o.g[g]=(o.g[g]||0)+1;const y=+(origY(r)||r.year)||0;if(y)o.y.push(y)}};
+  const names=artNames();
+  recs.forEach(r=>{const k=artKey(artName(r.artist));if(!k||isVarious(k))return;const a=arts[k];
+    let o=by.get('a:'+k);if(!o){o={id:'a:'+k,k,name:names.get(k)||artName(r.artist),kind:a&&a.t||'',wq:a&&a.wq||'',role:'',rs:new Map(),g:{},y:[],roles:{}};by.set(o.id,o);ak.add(k)}rec(o,r)});
+  recs.forEach(r=>(r.cr||[]).forEach(([c,did,nm])=>{if(c=='f')return;const k=artKey(nm);if(!k||ak.has(k))return;
+    let o=by.get('d:'+did);if(!o){o={id:'d:'+did,k,did:String(did),name:nm,kind:'P',wq:'',role:'c',rs:new Map(),g:{},y:[],roles:{}};by.set(o.id,o)}o.roles[c]=1;rec(o,r)}));
+  by.forEach(o=>{o.n=o.rs.size;o.gen=Object.entries(o.g).sort((a,b)=>b[1]-a[1])[0]?.[0]||'';o.y.sort((a,b)=>a-b);o.mid=o.y[o.y.length>>1]||0;
+    const d=o.did&&wtDB.d[o.did];if(d){o.wq=d[0];if(d[2])o.kind=d[2]}o.file=o.did?(d&&d[1]||''):(wtDB.a[o.wq]||'')});
+  return [...by.values()]}
+// ask Wikidata for what isn't known yet: photos of artists by their IDs, and producers and remixers by their Discogs IDs
+async function wtLookup(P,ui){if(Date.now()-wtDB.at>WT_AGE){wtDB={at:Date.now(),a:{},d:{}}}
+  const qs=[...new Set(P.filter(o=>!o.did&&o.wq&&!(o.wq in wtDB.a)).map(o=>o.wq))];
+  for(let i=0;i<qs.length;i+=50){ui(`Looking up artist photos on Wikidata (${Math.min(i+50,qs.length)} of ${qs.length})…`);
+    const ids=qs.slice(i,i+50),es=(await wdJSON('https://www.wikidata.org/w/api.php?action=wbgetentities&props=claims&format=json&origin=*&ids='+ids.join('|'))).entities||{};
+    ids.forEach(q=>{const c=((es[q]||{}).claims||{}).P18||[],v=c.find(x=>x.rank=='preferred')||c.find(x=>x.rank!='deprecated');wtDB.a[q]=v&&v.mainsnak.datavalue?v.mainsnak.datavalue.value:''});wtSave()}
+  const ds=[...new Set(P.filter(o=>o.did&&!(o.did in wtDB.d)).map(o=>o.did))];
+  for(let i=0;i<ds.length;i+=150){ui(`Looking up producers and remixers on Wikidata (${Math.min(i+150,ds.length)} of ${ds.length})…`);
+    const ch=ds.slice(i,i+150),q=`SELECT ?dg ?item ?img ?hum WHERE { VALUES ?dg { ${ch.map(x=>'"'+x+'"').join(' ')} } ?item wdt:P1953 ?dg . OPTIONAL { ?item wdt:P18 ?img } BIND(EXISTS { ?item wdt:P31 wd:Q5 } AS ?hum) }`;
+    const j=await wdJSON('https://query.wikidata.org/sparql?format=json&query='+encodeURIComponent(q));ch.forEach(x=>wtDB.d[x]=0);
+    (j.results.bindings||[]).forEach(b=>{const f=b.img?decodeURIComponent(b.img.value.split('/Special:FilePath/').pop()):'';const o=wtDB.d[b.dg.value];
+      if(!o||(!o[1]&&f))wtDB.d[b.dg.value]=[b.item.value.split('/').pop(),f,b.hum&&b.hum.value=='true'?'P':'G']});wtSave()}}
+// the picture at a usable size, with who took it and under what licence, from Commons
+async function wtImages(files){const out={};
+  for(let i=0;i<files.length;i+=20){const ch=files.slice(i,i+20);
+    let j;try{const r=await fetch('https://commons.wikimedia.org/w/api.php?action=query&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=800&format=json&origin=*&titles='+ch.map(f=>encodeURIComponent('File:'+f)).join('|'));if(!r.ok)continue;j=await r.json()}catch(e){continue}
+    const norm={};(j.query.normalized||[]).forEach(n=>norm[n.to]=n.from);
+    Object.values(j.query.pages||{}).forEach(pg=>{const ii=(pg.imageinfo||[])[0];if(!ii)return;const m=ii.extmetadata||{},tx=h=>{const d=document.createElement('div');d.innerHTML=String(h||'');return d.textContent.trim().replace(/\s+/g,' ')};
+      const f=(norm[pg.title]||pg.title).replace(/^File:/,'');out[f]={u:ii.thumburl||ii.url,by:tx(m.Artist&&m.Artist.value).slice(0,80),lic:tx(m.LicenseShortName&&m.LicenseShortName.value)}})}
+  return out}
+async function wtStart(){const game={loading:true,msg:'Picking five photos…'};wt=game;wtDraw();
+  const P=wtPeople();
+  try{await wtLookup(P,m=>{if(wt===game){game.msg=m;wtDraw()}})}catch(e){if(wt!==game)return;
+    if(!P.some(o=>o.file)&&!Object.keys(wtDB.a).length){wt={fail:e=='net'?"Couldn't reach Wikidata. Check that you're online.":'Wikidata is busy right now. Try again in a minute.',retry:true};wtDraw();return}}
+  if(wt!==game)return;
+  const P2=wtPeople(),have=P2.filter(o=>o.file&&(o.kind=='P'||o.kind=='G'));
+  if(have.length<8){wt={fail:`Only ${have.length} of your artists, producers and remixers have a photo on Wikidata so far. The game needs eight. Fetching artist connections (Data → Lookups) finds more.`};wtDraw();return}
+  // people with more of your records first; a few producers and remixers mixed in
+  const pick=[...shuf(have.filter(o=>o.n>=3)),...shuf(have.filter(o=>o.n<3))].slice(0,12);
+  const wrong=a=>{const same=P2.filter(o=>o.id!=a.id&&o.kind==a.kind&&fold(o.name)!=fold(a.name)&&(a.role?true:!o.role)),seen=new Set([fold(a.name)]),out=[];
+    const tiers=[o=>o.role==a.role&&o.gen&&o.gen==a.gen&&a.mid&&Math.abs(o.mid-a.mid)<=12,o=>o.role==a.role&&o.gen==a.gen,o=>o.role==a.role,()=>true];
+    for(const t of tiers){shuf(same.filter(t)).forEach(o=>{const f=fold(o.name);if(out.length<3&&!seen.has(f)){seen.add(f);out.push(o)}});if(out.length>=3)break}return out};
+  const info=await wtImages(pick.map(o=>o.file));if(wt!==game)return;
+  const qs=[];for(const a of pick){if(qs.length>=5)break;const im=info[a.file];if(!im||!im.u)continue;const w=wrong(a);if(w.length<3)continue;
+    const ok=await new Promise(res=>{const i=new Image(),t=setTimeout(()=>res(false),12000);i.onload=()=>{clearTimeout(t);res(true)};i.onerror=()=>{clearTimeout(t);res(false)};i.src=im.u});if(wt!==game)return;
+    if(ok)qs.push({a,im,opts:shuf([a,...w]),step:0,done:false,pick:null,wrong:[],ox:40+Math.random()*20,oy:30+Math.random()*20})}
+  if(!qs.length){wt={fail:"Couldn't load any photos right now. Check that you're online.",retry:true};wtDraw();return}
+  wt={qs,i:0,score:0};wtDraw()}
+function wtDraw(){const b=$('#wtz');if(!b)return;const back=`<button class="qback" data-gmode="quiz">‹ Quiz</button>`;
+  if(!wt){b.innerHTML=back;wtStart();return}
+  if(wt.loading){b.innerHTML=`${back}<b class="qtt">Who's that?</b><p class="mute" style="margin:8px 0 0">${esc(wt.msg)}</p>`;return}
+  if(wt.fail){b.innerHTML=`${back}<b class="qtt">Who's that?</b><p class="mute" style="margin:8px 0 12px">${esc(wt.fail)}</p>${wt.retry?'<button class="btn pri" id="wtagain">Try again</button>':''}`;if($('#wtagain'))$('#wtagain').onclick=()=>{wt=null;wtDraw()};return}
+  const N=wt.qs.length;
+  if(wt.i>=N){const max=N*4;if(wt.was==null){wt.was=wtStat.best||0;wtStat.best=Math.max(wt.was,wt.score);wtStat.games++;try{KV.setItem('vinylWhoGame',JSON.stringify(wtStat))}catch(e){}}
+    b.innerHTML=`${back}<b class="qtt" style="font-size:22px">${wt.score} of ${max} points</b><p class="mute">${wt.score>=wt.was?'Your best so far.':`Your best is ${wt.was}.`}</p><button class="btn pri" id="wtagain">Five new photos</button>`;
+    $('#wtagain').onclick=()=>{wt=null;wtDraw()};return}
+  const q=wt.qs[wt.i],a=q.a,pts=4-q.step,z=q.done?1:WT_Z[q.step],kind=a.kind=='G'?'a group':'a person';
+  let h=`${back}<p class="mute" style="margin:0 0 6px;display:flex;justify-content:space-between"><span>Photo ${wt.i+1} of ${N}</span><span>Score ${wt.score}</span></p>
+    <div class="qprog">${wt.qs.map((x,i)=>`<i class="${i<wt.i||x.done?(x.pick===x.a?'ok':'no'):''}"></i>`).join('')}</div>
+    <div class="wtp"><img src="${esc(q.im.u)}" alt="${q.done?esc(a.name):'A photo of '+kind}" style="transform:scale(${z});transform-origin:${q.ox}% ${q.oy}%"></div>`;
+  if(!q.done){h+=`<div class="cqsteps">${[0,1,2,3].map(i=>`<i class="${i<=q.step?'on':''}"></i>`).join('')}</div><p class="cqres">${['Close up','Wider','Wider still','The whole photo'][q.step]} · worth ${plur(pts,'point')} · ${kind}</p>
+    <div class="lgo">${q.opts.map((o,i)=>`<button class="lga${q.wrong.includes(o)?' no':''}" data-wti="${i}"${q.wrong.includes(o)?' disabled':''}><span>${'ABCD'[i]}</span>${esc(o.name)}</button>`).join('')}</div>`}
+  else{const rl=a.role?(a.roles.p&&a.roles.r?'Producer and remixer':a.roles.r?'Remixer':'Producer'):a.kind=='G'?'Group':'Artist',
+      what=a.role?`${a.roles.p&&!a.roles.r?'produced':a.roles.r&&!a.roles.p?'remixed':'credited on'} ${plur(a.n,'record')} of yours`:`${plur(a.n,'album')} of yours`,
+      shown=shuf([...a.rs.values()]).slice(0,2),gid='a:'+a.k;
+    h+=`<p class="wtc">Photo${q.im.by?': '+esc(q.im.by):''}${q.im.lic?', '+esc(q.im.lic):''}, Wikimedia Commons</p>
+    <div class="tlinfo"><b>${esc(a.name)}${q.got?` <i class="cqpts">+${q.got}</i>`:''}</b><em>${q.pick===a?'':`Not ${esc(q.pick.name)}. `}${rl} · ${what}</em></div>
+    <div class="lgr">${shown.map(r=>{const c=cov[ridOf(r)];return `<button data-wtrec="${esc(r.id)}"><i${c&&c.u?` style="background-image:url(${esc(c.u)})"`:''}></i><span>${esc(r.title)}<em>${esc(artName(r.artist))}${origY(r)||r.year?' · '+esc(String(origY(r)||r.year)):''}</em></span></button>`}).join('')}</div>
+    <div class="cqrow">${grData().n.has(gid)?`<button class="btn" id="wtgr" style="flex:none;padding:12px 14px">In graph</button>`:''}<button class="btn pri" id="wtnext">${wt.i<N-1?'Next photo':'See the score'}</button></div>`}
+  b.innerHTML=h;
+  b.querySelectorAll('[data-wti]').forEach(e=>e.onclick=()=>{if(q.done)return;const o=q.opts[+e.dataset.wti];
+    if(o===a){q.done=true;q.pick=o;q.got=4-q.step;wt.score+=q.got}
+    else{q.wrong.push(o);if(q.step<3)q.step++;else{q.done=true;q.pick=o;q.got=0}}
+    wtDraw()});
+  b.querySelectorAll('[data-wtrec]').forEach(e=>e.onclick=()=>openRecSheet(e.dataset.wtrec));
+  if($('#wtgr'))$('#wtgr').onclick=()=>grOpen('a:'+a.k);
+  if($('#wtnext'))$('#wtnext').onclick=()=>{wt.i++;wtDraw();window.scrollTo(0,0)}}
 /* Quiz has two pages of four cards. Swipe between them like the full cards: the page follows your finger with the other
    alongside; let go past a quarter of the way (or flick) and it slides on, otherwise it springs back, and past the first or
    last page it only gives a little. The dots under the cards show the page and can be tapped. The page is kept while the
@@ -2542,9 +2634,10 @@ function qzDraw(){
       pix:`<svg viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="2" width="26" height="26"/>${[0,1,2,3].flatMap(r=>[0,1,2,3].map(c=>((r*3+c)%3)?`<rect x="${4.5+c*5.5}" y="${4.5+r*5.5}" width="5" height="5" class="f" opacity="${(.3+((r+c)%3)*.3).toFixed(1)}"/>`:'')).join('')}</svg>`,
       zoom:'<svg viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="2" width="26" height="26"/><circle cx="13" cy="13" r="6"/><path d="M17.5 17.5l6 6"/></svg>',
       logo:'<svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="12"/><circle cx="15" cy="15" r="4.5"/><circle cx="15" cy="15" r="1" class="f"/></svg>',
+      who:'<svg viewBox="0 0 30 30" aria-hidden="true"><rect x="3" y="3" width="24" height="24"/><circle cx="15" cy="12.5" r="4.5"/><path d="M7.5 27c1.2-5 4-7.5 7.5-7.5s6.3 2.5 7.5 7.5"/></svg>',
       tline:'<svg viewBox="0 0 30 30" aria-hidden="true"><path d="M15 2v26"/><rect x="3" y="4" width="8" height="8"/><rect x="19" y="17" width="8" height="8"/><path d="M11 8h4M15 21h4"/></svg>'};
     const card=(id,i,t,d,f)=>`<button class="qcard" id="${id}">${ic[i]}<b>${t}</b><span class="qd">${d}</span><span class="qf"><span>${f}</span><span class="qgo">›</span></span></button>`;
-    b.innerHTML=`<div class="qpw" id="qpw"><div class="qtrack" id="qtrack"><div class="qcards">${card('qgrid','grid','Three of a kind','Three groups of three.',qzStat.grids?`${qzStat.grids} solved`:'New')}${card('qmc','mc','Five questions','Bands, places, labels.',qzStat.games?`Best ${qzStat.best}/5`:'New')}${card('qpix','pix','Pixelated covers','Sharpens as you go.',qzStat.covPix?`Best ${qzStat.covPix}/20`:'New')}${card('qzoom','zoom','Zoomed covers','Widens as you go.',qzStat.covZoom?`Best ${qzStat.covZoom}/20`:'New')}</div><div class="qcards">${card('qlogo','logo','Label logos','Name the label from its logo.',lgStat.best?`Best ${lgStat.best}/20`:'New')}${card('qtline','tline','Timeline','Put albums in release order.',tmStat.best?`Best ${tmStat.best}`:'New')}${'<div class="qcard qblank" aria-hidden="true"></div>'.repeat(2)}</div></div></div>
+    b.innerHTML=`<div class="qpw" id="qpw"><div class="qtrack" id="qtrack"><div class="qcards">${card('qgrid','grid','Three of a kind','Three groups of three.',qzStat.grids?`${qzStat.grids} solved`:'New')}${card('qmc','mc','Five questions','Bands, places, labels.',qzStat.games?`Best ${qzStat.best}/5`:'New')}${card('qpix','pix','Pixelated covers','Sharpens as you go.',qzStat.covPix?`Best ${qzStat.covPix}/20`:'New')}${card('qzoom','zoom','Zoomed covers','Widens as you go.',qzStat.covZoom?`Best ${qzStat.covZoom}/20`:'New')}</div><div class="qcards">${card('qlogo','logo','Label logos','Name the label from its logo.',lgStat.best?`Best ${lgStat.best}/20`:'New')}${card('qtline','tline','Timeline','Put albums in release order.',tmStat.best?`Best ${tmStat.best}`:'New')}${card('qwho','who',"Who's that?",'Name the artist in the photo.',wtStat.best?`Best ${wtStat.best}/20`:'New')}<div class="qcard qblank" aria-hidden="true"></div></div></div></div>
       <div class="qdots" role="tablist" aria-label="Quiz pages">${[0,1].map(i=>`<button class="${i==qzPage?'on':''}" data-qpg="${i}" role="tab" aria-selected="${i==qzPage}" aria-label="Page ${i+1} of 2"></button>`).join('')}</div>`;
     // down to the page's own bottom padding (the room kept for the tab bar), so nothing scrolls
     // the pages fill the screen above the bottom bar, less the page dots
@@ -2552,6 +2645,7 @@ function qzDraw(){
       g.style.height=Math.max(300,innerHeight-top-pb-dh)+'px'};fit();qzPager();
     $('#qlogo').onclick=()=>{grMode='logos';lg=null;try{KV.setItem('vinylGraphMode','quiz')}catch(e){}render()};
     $('#qtline').onclick=()=>{grMode='tline';try{KV.setItem('vinylGraphMode','quiz')}catch(e){}render()};
+    $('#qwho').onclick=()=>{grMode='whos';wt=null;try{KV.setItem('vinylGraphMode','quiz')}catch(e){}render()};
     $('#qpix').onclick=()=>cqStart('pix');$('#qzoom').onclick=()=>cqStart('zoom');
     $('#qgrid').onclick=()=>{const g=qzGrid();if(!g){toast('Not enough connections yet for a grid. Fetch artist connections in Data first.',true);return}qz={mode:'grid',...g};qzDraw()};
     $('#qmc').onclick=()=>{const m=qzQuestions();if(!m){toast('Not enough connections yet for questions. Fetch artist connections in Data first.',true);return}qz={mode:'mc',...m};qzDraw()};
@@ -2713,8 +2807,8 @@ function cqDraw(){const b=$('#qz');if(!b)return;const back=`<button class="qback
 const EXI={"pick": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"4\" y=\"4\" width=\"16\" height=\"16\"/><circle cx=\"9\" cy=\"9\" r=\"1\"/><circle cx=\"15\" cy=\"15\" r=\"1\"/><circle cx=\"15\" cy=\"9\" r=\"1\"/><circle cx=\"9\" cy=\"15\" r=\"1\"/></svg>", "heard": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 9h4l5-4v14l-5-4H4z\"/><path d=\"M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11\"/></svg>", "stats": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 20V12M10 20V5M15 20V9M20 20v-6\"/></svg>", "timeline": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M12 7v5l3.5 2.5\"/></svg>", "live": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z\"/><path d=\"M14 8v8\" stroke-dasharray=\"2 2\"/></svg>", "graph": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9 3h6M10 3v6.5L4.5 19a1.3 1.3 0 0 0 1.1 2h12.8a1.3 1.3 0 0 0 1.1-2L14 9.5V3\"/><path d=\"M7 15h10\"/></svg>"},GMI={"knowledge": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 6.5C10 5 7 4.5 3 5v13c4-.5 7 0 9 1.5 2-1.5 5-2 9-1.5V5c-4-.5-7 0-9 1.5zM12 6.5v13\"/></svg>", "games": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"2\" y=\"7\" width=\"20\" height=\"10\"/><path d=\"M7 9.5v5M4.5 12h5\"/><circle cx=\"15\" cy=\"11\" r=\".9\"/><circle cx=\"18\" cy=\"13.5\" r=\".9\"/></svg>", "graph": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"3\"/><circle cx=\"4\" cy=\"5\" r=\"1.8\"/><circle cx=\"20\" cy=\"5\" r=\"1.8\"/><circle cx=\"12\" cy=\"21\" r=\"1.8\"/><path d=\"M10 10L5 6M14 10l5-4M12 15v4\"/></svg>", "slice": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 20L16 8l3-4-4 3L3 19z\"/><path d=\"M14 14l2 2M17 11l2 2\"/></svg>", "map": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 21s-7-6.5-7-11a7 7 0 0 1 14 0c0 4.5-7 11-7 11z\"/><circle cx=\"12\" cy=\"10\" r=\"2.5\"/></svg>", "cube": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3l8 4.5v9L12 21l-8-4.5v-9z\"/><path d=\"M4 7.5l8 4.5 8-4.5M12 12v9\"/></svg>", "quiz": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\"/><path d=\"M9 9a3 3 0 1 1 4 2.8c-.7.3-1 .9-1 1.7V15\"/><circle cx=\"12\" cy=\"18.5\" r=\".6\"/></svg>"};
 const SR_IC=`<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/></svg>`,X_IC=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>`;
 function artistsHTML(){
-  return `<div class="seg gmode icseg" role="tablist">${['knowledge','quiz','games'].map(k=>{const t=k[0].toUpperCase()+k.slice(1),on=grMode==k||(k=='games'&&['slice','tiles'].includes(grMode))||(k=='quiz'&&['logos','tline'].includes(grMode))||(k=='knowledge'&&['graph','map','cube'].includes(grMode));return `<button class="${on?'on':''}" data-gmode="${k}" role="tab" aria-selected="${on}" aria-label="${t}" title="${t}">${GMI[k]}${on?`<span>${t}</span>`:''}</button>`}).join('')}</div>`+
-    (grMode=='quiz'?'<div id="qz"></div>':grMode=='knowledge'?'<div id="knz"></div>':grMode=='games'?'<div id="gmz"></div>':grMode=='tiles'?'<div id="tlz"></div>':grMode=='logos'?'<div id="lgz"></div>':grMode=='tline'?'<div id="tmz"></div>':grMode=='map'?mapHTML():grMode=='cube'?cubeHTML():grMode=='slice'?sliceHTML():graphHTML());
+  return `<div class="seg gmode icseg" role="tablist">${['knowledge','quiz','games'].map(k=>{const t=k[0].toUpperCase()+k.slice(1),on=grMode==k||(k=='games'&&['slice','tiles'].includes(grMode))||(k=='quiz'&&['logos','tline','whos'].includes(grMode))||(k=='knowledge'&&['graph','map','cube'].includes(grMode));return `<button class="${on?'on':''}" data-gmode="${k}" role="tab" aria-selected="${on}" aria-label="${t}" title="${t}">${GMI[k]}${on?`<span>${t}</span>`:''}</button>`}).join('')}</div>`+
+    (grMode=='quiz'?'<div id="qz"></div>':grMode=='knowledge'?'<div id="knz"></div>':grMode=='games'?'<div id="gmz"></div>':grMode=='tiles'?'<div id="tlz"></div>':grMode=='logos'?'<div id="lgz"></div>':grMode=='tline'?'<div id="tmz"></div>':grMode=='whos'?'<div id="wtz"></div>':grMode=='map'?mapHTML():grMode=='cube'?cubeHTML():grMode=='slice'?sliceHTML():graphHTML());
 }
 /* Graph, Map, Cube and Slice fill the screen down to the tab bar, so the page itself never scrolls; their info panel sits
    inside the box (under the graph, over the map and the sky). Tapping a panel's title folds it to one line */
@@ -2726,7 +2820,7 @@ function vWire(){document.querySelectorAll('.vinfo,.vov').forEach(el=>{el.classL
   const kb=$('#gkeyb'),kc=$('#gkeyc');if(kb&&kc){const ks=h=>{kc.hidden=h;kb.setAttribute('aria-expanded',!h);kb.classList.toggle('on',!h)};kb.onclick=e=>{e.stopPropagation();ks(!kc.hidden)};$('#gbox').addEventListener('pointerdown',e=>{if(!kc.hidden&&!e.target.closest('#gkeyc,#gkeyb'))ks(true)});}
   const gr=$('#gres');if(gr&&window.ResizeObserver){const ro=new ResizeObserver(()=>vFit());ro.observe(gr)}}
 addEventListener('resize',()=>{if(!$('.vfit'))return;vFit();if($('#slc'))slSize();if($('#msvg'))mapApply();if($('#cbc'))cbKick()});
-function artistsMount(){vFit();vWire();if(wanderT&&grMode!='graph')wanderStop();if(grMode=='quiz')qzDraw();else if(grMode=='knowledge')knDraw();else if(grMode=='games')gmDraw();else if(grMode=='tiles')tlDraw();else if(grMode=='logos')lgDraw();else if(grMode=='tline')tmDraw();else if(grMode=='map')mapMount();else if(grMode=='slice')slMount();else if(grMode=='cube')cbMount();else grMount()}
+function artistsMount(){vFit();vWire();if(wanderT&&grMode!='graph')wanderStop();if(grMode=='quiz')qzDraw();else if(grMode=='knowledge')knDraw();else if(grMode=='games')gmDraw();else if(grMode=='tiles')tlDraw();else if(grMode=='logos')lgDraw();else if(grMode=='tline')tmDraw();else if(grMode=='whos')wtDraw();else if(grMode=='map')mapMount();else if(grMode=='slice')slMount();else if(grMode=='cube')cbMount();else grMount()}
 
 /* Explore → Lab → Knowledge: Graph, Map and Cube as cards, like Games and Quiz; the fourth is kept for later */
 function knDraw(){const b=$('#knz');if(!b)return;
