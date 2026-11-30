@@ -149,8 +149,8 @@ input[type=checkbox]{accent-color:var(--y)}
 .tmi i{width:36px;height:36px;flex:none;background:var(--line2) center/cover}.tmi em{display:block;font-style:normal;color:var(--mute);font-size:12px}
 .tmg{display:block;width:100%;margin:3px 0;padding:8px;background:none;border:1px dashed var(--mute);color:var(--mute);font:600 11px/1.2 var(--mono);text-transform:uppercase;letter-spacing:.06em}
 .tmg:active{border-color:var(--hl);color:var(--hl-t)}
-.wtp{position:relative;aspect-ratio:4/3;max-height:36vh;width:100%;overflow:hidden;background:var(--line2);border-top:2px solid var(--hl)}
-.wtp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .4s cubic-bezier(.22,.75,.25,1)}
+.wtp{position:relative;aspect-ratio:4/3;max-height:44vh;width:100%;overflow:hidden;background:var(--line2);border-top:2px solid var(--hl)}
+.wtp img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .wtc{margin:6px 0 0;color:var(--mute);font-size:10px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tlok{margin:8px 0 0;color:var(--hl-t);font:600 12px/1.3 var(--mono)}
 .qcard svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:1.8;flex:none}.qcard svg .f{fill:currentColor;stroke:none}.qcard svg rect.f{stroke:none}
@@ -573,7 +573,7 @@ label.ck input{width:20px;height:20px}
 })();
 </script>
 <script id="crate-main" type="text/x-crate">
-const APP_VERSION=120,APP_DATE='29 Nov 2026';
+const APP_VERSION=121,APP_DATE='29 Nov 2026';
 const COVER_CACHE='vinyl-covers-2'; // must match COVERS in sw.js
 const DEFAULT_LOCS=[
  {id:'kallax',name:'Kallax shelf',mode:'grid',cols:3,rows:4,cap:0,formats:['lp']},
@@ -2508,8 +2508,8 @@ function qzQuestions(){
 }
 const qzName=(id,plain)=>plain?id:grData().n.get(id).name;
 /* Explore → Lab → Quiz → Who's that? (the second Quiz page): five photos of artists, producers and remixers in your
-   collection, each with four names. A photo starts as a close-up near its middle and widens with each wrong guess; points
-   go 4, 3, 2, 1. The four names are all people or all groups, so the head count gives nothing away, and from similar genres
+   collection, each with four names. The whole photo shows from the start, so it's about knowing the face, not guessing
+   from a sleeve or an ear; each wrong guess lowers the points, 4, 3, 2, 1. The four names are all people or all groups, so the head count gives nothing away, and from similar genres
    and years when there are enough.
    Photos are Wikidata's (P18, on Wikimedia Commons). Artists use the Wikidata ID the artist-connections lookup saved;
    producers and remixers are found by their Discogs ID (P1953) from your records' credits. Only those IDs go to Wikidata.
@@ -2517,7 +2517,7 @@ const qzName=(id,plain)=>plain?id:grData().n.get(id).name;
    shows its photographer and licence, as Commons asks */
 let wtStat={best:0,games:0};try{Object.assign(wtStat,JSON.parse(KV.getItem('vinylWhoGame')||'{}'))}catch(e){}
 let wtDB={at:0,a:{},d:{}};try{Object.assign(wtDB,JSON.parse(KV.getItem('vinylPhotos')||'{}'))}catch(e){}
-let wt=null;const WT_Z=[3.2,2.1,1.4,1],WT_AGE=180*864e5;
+let wt=null;const WT_AGE=180*864e5;
 const wtSave=()=>{try{KV.setItem('vinylPhotos',JSON.stringify(wtDB))}catch(e){}};
 // everyone who can be asked about or offered as a wrong answer: your artists (person or group) and the people in your credits
 function wtPeople(){const by=new Map(),ak=new Set(),rec=(o,r)=>{const sk=smKey(r);if(!o.rs.has(sk)){o.rs.set(sk,r);const g=gkey(r);if(g)o.g[g]=(o.g[g]||0)+1;const y=+(origY(r)||r.year)||0;if(y)o.y.push(y)}};
@@ -2564,7 +2564,7 @@ async function wtStart(){const game={loading:true,msg:'Picking five photos…'};
   const info=await wtImages(pick.map(o=>o.file));if(wt!==game)return;
   const qs=[];for(const a of pick){if(qs.length>=5)break;const im=info[a.file];if(!im||!im.u)continue;const w=wrong(a);if(w.length<3)continue;
     const ok=await new Promise(res=>{const i=new Image(),t=setTimeout(()=>res(false),12000);i.onload=()=>{clearTimeout(t);res(true)};i.onerror=()=>{clearTimeout(t);res(false)};i.src=im.u});if(wt!==game)return;
-    if(ok)qs.push({a,im,opts:shuf([a,...w]),step:0,done:false,pick:null,wrong:[],ox:40+Math.random()*20,oy:30+Math.random()*20})}
+    if(ok)qs.push({a,im,opts:shuf([a,...w]),step:0,done:false,pick:null,wrong:[]})}
   if(!qs.length){wt={fail:"Couldn't load any photos right now. Check that you're online.",retry:true};wtDraw();return}
   wt={qs,i:0,score:0};wtDraw()}
 function wtDraw(){const b=$('#wtz');if(!b)return;const back=`<button class="qback" data-gmode="quiz">‹ Quiz</button>`;
@@ -2575,11 +2575,11 @@ function wtDraw(){const b=$('#wtz');if(!b)return;const back=`<button class="qbac
   if(wt.i>=N){const max=N*4;if(wt.was==null){wt.was=wtStat.best||0;wtStat.best=Math.max(wt.was,wt.score);wtStat.games++;try{KV.setItem('vinylWhoGame',JSON.stringify(wtStat))}catch(e){}}
     b.innerHTML=`${back}<b class="qtt" style="font-size:22px">${wt.score} of ${max} points</b><p class="mute">${wt.score>=wt.was?'Your best so far.':`Your best is ${wt.was}.`}</p><button class="btn pri" id="wtagain">Five new photos</button>`;
     $('#wtagain').onclick=()=>{wt=null;wtDraw()};return}
-  const q=wt.qs[wt.i],a=q.a,pts=4-q.step,z=q.done?1:WT_Z[q.step],kind=a.kind=='G'?'a group':'a person';
+  const q=wt.qs[wt.i],a=q.a,pts=4-q.step,kind=a.kind=='G'?'a group':'a person';
   let h=`${back}<p class="mute" style="margin:0 0 6px;display:flex;justify-content:space-between"><span>Photo ${wt.i+1} of ${N}</span><span>Score ${wt.score}</span></p>
     <div class="qprog">${wt.qs.map((x,i)=>`<i class="${i<wt.i||x.done?(x.pick===x.a?'ok':'no'):''}"></i>`).join('')}</div>
-    <div class="wtp"><img src="${esc(q.im.u)}" alt="${q.done?esc(a.name):'A photo of '+kind}" style="transform:scale(${z});transform-origin:${q.ox}% ${q.oy}%"></div>`;
-  if(!q.done){h+=`<div class="cqsteps">${[0,1,2,3].map(i=>`<i class="${i<=q.step?'on':''}"></i>`).join('')}</div><p class="cqres">${['Close up','Wider','Wider still','The whole photo'][q.step]} · worth ${plur(pts,'point')} · ${kind}</p>
+    <div class="wtp"><img src="${esc(q.im.u)}" alt="${q.done?esc(a.name):'A photo of '+kind}"></div>`;
+  if(!q.done){h+=`<div class="cqsteps">${[0,1,2,3].map(i=>`<i class="${i<=q.step?'on':''}"></i>`).join('')}</div><p class="cqres">${q.step?`${q.step} wrong guess${q.step>1?'es':''} · `:''}worth ${plur(pts,'point')} · ${kind}</p>
     <div class="lgo">${q.opts.map((o,i)=>`<button class="lga${q.wrong.includes(o)?' no':''}" data-wti="${i}"${q.wrong.includes(o)?' disabled':''}><span>${'ABCD'[i]}</span>${esc(o.name)}</button>`).join('')}</div>`}
   else{const rl=a.role?(a.roles.p&&a.roles.r?'Producer and remixer':a.roles.r?'Remixer':'Producer'):a.kind=='G'?'Group':'Artist',
       what=a.role?`${a.roles.p&&!a.roles.r?'produced':a.roles.r&&!a.roles.p?'remixed':'credited on'} ${plur(a.n,'record')} of yours`:`${plur(a.n,'album')} of yours`,
