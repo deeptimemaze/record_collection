@@ -308,6 +308,8 @@ button.t .tw{display:block}
 .rqc{margin-left:4px;color:var(--mute);border-style:dashed;opacity:.75}.rqc.on{color:var(--ink);border-style:solid;opacity:1}
 .rqm{color:var(--mute)}
 .loc.live{margin-left:4px;color:var(--hl-t);border-color:var(--hl)}
+.lgm{display:block;max-width:64px;max-height:20px;opacity:.85}
+@media(prefers-color-scheme:light){:root:not([data-theme=dark]) .lgm{filter:invert(1)}}:root[data-theme=light] .lgm{filter:invert(1)}
 .rcol{flex:none;align-self:stretch;display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;gap:4px}
 .bpmc{display:inline-block;padding:3px 7px;border:2px solid var(--az);border-radius:7px!important;color:var(--az);font:700 11px/1.2 var(--mono);letter-spacing:.04em;white-space:nowrap;
   box-shadow:var(--az-glow),inset var(--az-glow);text-shadow:var(--az-glow)}
@@ -573,7 +575,7 @@ label.ck input{width:20px;height:20px}
 })();
 </script>
 <script id="crate-main" type="text/x-crate">
-const APP_VERSION=121,APP_DATE='29 Nov 2026';
+const APP_VERSION=122,APP_DATE='29 Nov 2026';
 const COVER_CACHE='vinyl-covers-2'; // must match COVERS in sw.js
 const DEFAULT_LOCS=[
  {id:'kallax',name:'Kallax shelf',mode:'grid',cols:3,rows:4,cap:0,formats:['lp']},
@@ -867,7 +869,7 @@ function finishImport(){
 }
 /* full backup: everything Crate keeps on this phone (the collection, every lookup, concerts, settings) in one JSON file,
    to restore on a new phone or after clearing the browser. Not the undo copy, and not the cover images: those come back by themselves */
-const BK_SKIP=new Set(['vinylUndo','vinylBackupAt']);
+const BK_SKIP=new Set(['vinylUndo','vinylBackupAt','vinylLogoMini']);  // the small card logos are made again from the logo list
 function backupData(){const o={};for(let i=0;i<KV.length;i++){const k=KV.key(i);if(k&&k.startsWith('vinyl')&&!BK_SKIP.has(k))o[k]=KV.getItem(k)}return o}
 const bkWhen=()=>{const t=+KV.getItem('vinylBackupAt')||0;return t?when(t):''};
 function exportFull(){
@@ -2892,6 +2894,38 @@ async function lgFetch(){
     const f=decodeURIComponent(b.logo.value.split('/Special:FilePath/').pop());
     if(by[k]&&by[k][0]!=qid)bad.add(k);else if(!by[k])by[k]=[qid,f]});
   bad.forEach(k=>delete by[k]);lgDB={at:Date.now(),l:by};try{KV.setItem('vinylLogos',JSON.stringify(lgDB))}catch(e){}}
+/* the label's logo, small, on the full card between the BPM chip and the graph icon. Every colour becomes white and the
+   white background see-through (black in the light theme), trimmed and fitted to 64×20. Each label's is made once and
+   kept on the phone; logos printed inverted, on a dark box, are left out, since they would show as a solid block.
+   The logo list is the Label logos game's; the first full card fetches it if the game hasn't, unless covers are off */
+let lgMini={};try{lgMini=JSON.parse(KV.getItem('vinylLogoMini')||'{}')}catch(e){}
+const lgMiniBusy=new Set();let lgListAsked=false;
+function logoMini(r){if(!covOn())return '';
+  if(!lgDB||!lgDB.l){if(!lgListAsked&&navigator.onLine!==false){lgListAsked=true;lgFetch().then(()=>lgMiniShow(r)).catch(()=>{})}return ''}
+  const k=labsOf(r).find(x=>lgDB.l[x]);if(!k)return '';const v=lgMini[k];
+  if(v)return `<img class="lgm" src="${v}" alt="Label logo">`;
+  if(v!==0&&!lgMiniBusy.has(k)&&navigator.onLine!==false)lgMiniMake(k).then(ok=>{if(ok)lgMiniShow(r)});
+  return ''}
+function lgMiniShow(r){const sb=$('#sheetbody'),cur=sb&&sb.querySelector('.shb')?.dataset.share;if(!sheetOpen||cur!=r.id)return;
+  const rc=sb.querySelector('.shd .rcol');if(!rc||rc.querySelector('.lgm'))return;const h=logoMini(r);if(!h)return;
+  const b=rc.querySelector('.bpmc');b?b.insertAdjacentHTML('afterend',h):rc.insertAdjacentHTML('afterbegin',h)}
+async function lgMiniMake(k){lgMiniBusy.add(k);const keep=v=>{lgMini[k]=v;try{KV.setItem('vinylLogoMini',JSON.stringify(lgMini))}catch(e){}return !!v};
+  try{
+    const j=await (await fetch('https://commons.wikimedia.org/w/api.php?action=query&prop=imageinfo&iiprop=url&iiurlwidth=360&format=json&origin=*&titles='+encodeURIComponent('File:'+lgDB.l[k][1]))).json();
+    const ii=(Object.values(j.query.pages||{})[0]||{}).imageinfo?.[0],u=ii&&(ii.thumburl||ii.url);if(!u)return keep(0);
+    const im=await new Promise((res,rej)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=rej;i.src=u});
+    const W=Math.min(360,im.naturalWidth),H=Math.max(1,Math.round(im.naturalHeight*W/im.naturalWidth)),c=document.createElement('canvas');c.width=W;c.height=H;
+    const x=c.getContext('2d');x.drawImage(im,0,0,W,H);const d=x.getImageData(0,0,W,H),p=d.data;
+    // how far each pixel is from white is how much it shows; a transparent PNG keeps its own transparency
+    let edge=0,en=0,x0=W,y0=H,x1=-1,y1=-1;
+    for(let y=0;y<H;y++)for(let X=0;X<W;X++){const i=(y*W+X)*4,a=(255-Math.min(p[i],p[i+1],p[i+2]))*p[i+3]/255;
+      p[i]=p[i+1]=p[i+2]=255;p[i+3]=a;if(y==0||X==0||y==H-1||X==W-1){edge+=a;en++}if(a>24){if(X<x0)x0=X;if(X>x1)x1=X;if(y<y0)y0=y;if(y>y1)y1=y}}
+    if(x1<0||edge/en>128)return keep(0);  // nothing there, or a logo on a dark box
+    x.putImageData(d,0,0);const bw=x1-x0+1,bh=y1-y0+1,sc=Math.min(128/bw,40/bh),o=document.createElement('canvas');
+    o.width=Math.max(1,Math.round(bw*sc));o.height=Math.max(1,Math.round(bh*sc));o.getContext('2d').drawImage(c,x0,y0,bw,bh,0,0,o.width,o.height);
+    return keep(o.toDataURL('image/png'))
+  }catch(e){return e&&e.name=='SecurityError'?keep(0):false}  // offline: try again another time
+  finally{lgMiniBusy.delete(k)}}
 const lgURL=f=>'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(f)+'?width=500';
 // your labels: name as you have it most often, records (one per album), main genre and middle year
 function lgLabels(){const m=new Map();recs.forEach(r=>{if(isVarious(artKey(artName(r.artist))))return;
@@ -3717,7 +3751,7 @@ function recSheetHTML(r,st){
   if(!single(l)){
     slots=`<label>${unitOf(l)[0].toUpperCase()+unitOf(l).slice(1)}</label>`+diagramHTML(l,{size:'pick',attr:'data-s',hi:new Set(sec?[sec]:[]),sel:sec});
   }
-  return `${shareArtHTML(r)}<div class="sh shd"><div><b>${esc(r.title)}</b><span class="s">${esc(r.artist)}</span><span class="s">${metaHTML(r)}</span><span class="tw">${tagHTML(r)}${liveTag(r)}${rqChip(r)}</span></div><div class="rcol">${bpmChip(r)}${graphIconHTML(r)}</div></div>
+  return `${shareArtHTML(r)}<div class="sh shd"><div><b>${esc(r.title)}</b><span class="s">${esc(r.artist)}</span><span class="s">${metaHTML(r)}</span><span class="tw">${tagHTML(r)}${liveTag(r)}${rqChip(r)}</span></div><div class="rcol">${bpmChip(r)}${logoMini(r)}${graphIconHTML(r)}</div></div>
     ${tagRowHTML(r)}
     <label>Selection</label>${selSegHTML(r)}
     ${tempoHTML(r)}
