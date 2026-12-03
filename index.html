@@ -508,7 +508,16 @@ label.ck input{width:20px;height:20px}
 .lviz{display:none;grid-template-columns:repeat(12,1fr);gap:4px;height:84px;margin:10px 0 0;padding:6px;background:var(--card);border:2px solid var(--line2)}
 .lviz.on{display:grid}
 .lviz i{display:block;height:100%;background:var(--hl);transform-origin:50% 100%;transform:scaleY(.03);box-shadow:var(--glow);will-change:transform}
-.tks{margin-top:10px}.tks div{grid-template-columns:34px 1fr}.tks em{display:block;font-style:normal;font-size:11px;color:var(--mute)}
+.tkh{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:42px;padding:8px 12px;background:transparent;border:2px solid var(--line2);color:var(--ink);text-align:left}
+.tkh b{font:600 11px/1.2 var(--mono);text-transform:uppercase;letter-spacing:.08em}.tkh i{font-style:normal;font-size:16px;color:var(--hl-t);transition:transform .2s}.tkl.open .tkh i{transform:rotate(90deg)}
+.tkx{display:none;padding:2px 2px 0}.tkl.open .tkx{display:block}
+.tkg{display:flex;justify-content:space-between;margin:12px 0 2px;padding-bottom:3px;border-bottom:1px solid var(--line);color:var(--mute);font:600 10px/1.2 var(--mono);text-transform:uppercase;letter-spacing:.14em}
+.tkr{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:8px;align-items:baseline;padding:5px 0;font-size:13px;line-height:1.35}
+.tkr>span:first-child{color:var(--mute);font-size:11px}.tkr em{display:block;font-style:normal;font-size:11px;color:var(--mute)}
+.tkr>span:last-child{display:flex;align-items:center;gap:6px;color:var(--mute);font-size:12px;white-space:nowrap}
+.tkb{padding:1px 5px;background:none;border:1.5px solid var(--az);border-radius:6px!important;color:var(--az);font:700 10px/1.3 var(--mono)}
+.tks{margin-top:10px}
+.dtok{margin:10px 0 4px}.dtok label{margin-top:0}.dtok .frow{display:flex;gap:8px}.dtok input{min-height:42px;padding:8px 12px}.dtok a{color:var(--hl-t)}.tks div{grid-template-columns:34px 1fr}.tks em{display:block;font-style:normal;font-size:11px;color:var(--mute)}
 /* wireframe 3D storage */
 .s3{position:relative;margin:12px auto 18px}
 .s3.mini{margin:6px 0 12px}
@@ -581,7 +590,7 @@ label.ck input{width:20px;height:20px}
 })();
 </script>
 <script id="crate-main" type="text/x-crate">
-const APP_VERSION=125,APP_DATE='29 Nov 2026';
+const APP_VERSION=126,APP_DATE='29 Nov 2026';
 const COVER_CACHE='vinyl-covers-2'; // must match COVERS in sw.js
 const DEFAULT_LOCS=[
  {id:'kallax',name:'Kallax shelf',mode:'grid',cols:3,rows:4,cap:0,formats:['lp']},
@@ -843,7 +852,7 @@ const favOf=v=>/^[123]$/.test(v=String(v||'').trim())?+v:/^[abc]$/i.test(v)?' ab
 // fields an import never copies from the old record: search keys, placement and plays (handled above them)
 const IMP_OWN=new Set(['k','sk','loc','section','pos','plays','played']);
 // lookup results that belong to the release, shared by every copy of it
-const REL_LK=['dd','crd','rpmX','dg','ds','cty','tl','cr','bpmT','bpmSug','bpmD','oy'];
+const REL_LK=['dd','crd','tld','rpmX','dg','ds','cty','tl','cr','bpmT','bpmSug','bpmD','oy'];
 const isSet=v=>!(v===''||v==null||v===0||v===false||(Array.isArray(v)&&!v.length));
 function finishImport(){
   const {pick,pair}=planImport(),EX=staged.exact||new Set();
@@ -875,7 +884,7 @@ function finishImport(){
 }
 /* full backup: everything Crate keeps on this phone (the collection, every lookup, concerts, settings) in one JSON file,
    to restore on a new phone or after clearing the browser. Not the undo copy, and not the cover images: those come back by themselves */
-const BK_SKIP=new Set(['vinylUndo','vinylBackupAt','vinylLogos','vinylLogoGame','vinylLogoMini']);  // the last three: left from the label logos, now removed
+const BK_SKIP=new Set(['vinylUndo','vinylBackupAt','vinylDgToken','vinylLogos','vinylLogoGame','vinylLogoMini']);  // the last three: left from the label logos, now removed
 function backupData(){const o={};for(let i=0;i<KV.length;i++){const k=KV.key(i);if(k&&k.startsWith('vinyl')&&!BK_SKIP.has(k))o[k]=KV.getItem(k)}return o}
 const bkWhen=()=>{const t=+KV.getItem('vinylBackupAt')||0;return t?when(t):''};
 function exportFull(){
@@ -1419,7 +1428,7 @@ function jobRunner(o){
         try{res=await o.work(r);ok=true;break}
         catch(e){
           if((e=='rate'||e=='busy')&&++tries<o.tries){if(o.slowMsg){st.msg=o.slowMsg;ui()}await sleep(o.wait);if(o.slowMsg)st.msg='Keep the app open.';continue}
-          st.msg=e=='net'?o.netMsg:o.busyMsg;st.stop=true;break}
+          st.msg=e=='net'?o.netMsg:e=='auth'&&o.authMsg?o.authMsg:o.busyMsg;st.stop=true;break}
       }
       if(!ok)break;
       if(o.apply(r,res))st.found++;
@@ -1529,17 +1538,24 @@ const oyRun=jobRunner({st:oyState,todo:oyTodo,text:oyText,prog:'oyprog',btn:'oyb
 
 /* details from Discogs: exact speed, genres, styles and country, from the public release API (no account needed, 25 requests a minute) */
 const dgState={run:false,stop:false,done:0,total:0,found:0,msg:''};
+/* Discogs has asked apps to sign in since December 2026: your own personal access token, pasted under Data → Lookups →
+   Details from Discogs. It's kept on this phone only (never in a backup, never shared) and sent only to Discogs. Signed in,
+   Discogs allows 60 requests a minute; this stays under it */
+const dgTok=()=>{try{return KV.getItem('vinylDgToken')||''}catch(e){return ''}};
+const dgHdr=()=>{const t=dgTok();return t?{Authorization:'Discogs token='+t}:{}};
 let lastDG=0;
 async function dgFetch(rid){
-  const at=Math.max(lastDG+2500,Date.now());lastDG=at;if(at>Date.now())await sleep(at-Date.now());
-  let r;try{r=await fetch('https://api.discogs.com/releases/'+rid)}catch(e){throw 'net'}
+  const at=Math.max(lastDG+(dgTok()?1100:2500),Date.now());lastDG=at;if(at>Date.now())await sleep(at-Date.now());
+  let r;try{r=await fetch('https://api.discogs.com/releases/'+rid,{headers:dgHdr()})}catch(e){throw 'net'}
+  if(r.status==401||r.status==403)throw 'auth';
   if(r.status==404)return null;
   if(r.status==429)throw 'rate';
   if(!r.ok)throw 'busy';
   const j=await r.json(),rpm=new Set();
   (j.formats||[]).forEach(f=>(f.descriptions||[]).forEach(d=>{const m=d.match(/^(\d+)\s*(⅓|1\/3)?\s*RPM$/i);if(m)rpm.add(m[1])}));
   const tl=(j.tracklist||[]).filter(t=>(t.type_||'track')=='track'&&t.title)
-    .map(t=>({p:t.position||'',t:t.title,a:t.artists&&t.artists[0]?t.artists[0].name.replace(/\s*\(\d+\)$/,''):''}));
+    .map(t=>{const o={p:t.position||'',t:t.title},a=t.artists&&t.artists[0]?t.artists[0].name.replace(/\s*\(\d+\)$/,'').replace(/\*$/,''):'';
+      if(a)o.a=a;if(/^\d+:\d\d(:\d\d)?$/.test(t.duration||''))o.d=t.duration;return o});  // a: the track's own artist; d: its length
   // credits: p produced, r remixed, f featuring; [kind, Discogs artist id, name], each person once per kind
   const cr=[],seen=new Set(),vid=(j.formats||[]).some(f=>/dvd|blu-ray|vhs|video/i.test(f.name||''));  // a film's producers didn't make the music
   [...(j.extraartists||[]),...(j.tracklist||[]).flatMap(t=>t.extraartists||[])].forEach(x=>{
@@ -1551,20 +1567,27 @@ async function dgFetch(rid){
 }
 function dgTodo(){
   const seen=new Set(),out=[];
-  recs.forEach(r=>{const rid=ridOf(r);if(seen.has(rid)||!/^\d+$/.test(rid))return;seen.add(rid);if(!r.dd||!r.crd)out.push(r)});
+  recs.forEach(r=>{const rid=ridOf(r);if(seen.has(rid)||!/^\d+$/.test(rid))return;seen.add(rid);if(!r.dd||!r.crd||!r.tld)out.push(r)});
   const rank=r=>isVinyl(r)?(rpmOf(r)?1:0):2;
   return out.sort((a,b)=>rank(a)-rank(b));
 }
 const dgText=()=>{
   const v=recs.filter(isVinyl),sure=v.filter(rpmOf).length,ex=v.filter(r=>r.rpmX).length,left=dgTodo().length;
-  const cd=new Set(recs.filter(r=>r.crd).map(ridOf)).size,wc=new Set(recs.filter(r=>r.cr).map(ridOf)).size;
-  return `Speed known for ${sure} of ${v.length} vinyl records${ex?`, ${ex} of them checked on Discogs`:''}.${cd?` Credits read for ${cd} releases, ${wc} with a producer, remixer or featured artist.`:''} ${left?`${left} release${left==1?'':'s'} not looked up yet (about ${Math.max(1,Math.round(left*2.5/60))} min).`:'Every release has been looked up.'}`+
-    (dgState.run?` Working: ${dgState.done} of ${dgState.total} this run.`:'')+(dgState.msg?' '+dgState.msg:'')};
+  const cd=new Set(recs.filter(r=>r.crd).map(ridOf)).size,wc=new Set(recs.filter(r=>r.cr).map(ridOf)).size,tk=new Set(recs.filter(r=>r.tld&&r.tl&&r.tl.length).map(ridOf)).size;
+  return `Speed known for ${sure} of ${v.length} vinyl records${ex?`, ${ex} of them checked on Discogs`:''}.${cd?` Credits read for ${cd} releases, ${wc} with a producer, remixer or featured artist.`:''}${tk?` Tracklists for ${tk} releases.`:''} ${left?`${left} release${left==1?'':'s'} not looked up yet (about ${Math.max(1,Math.round(left*(dgTok()?1.1:2.5)/60))} min).`:'Every release has been looked up.'}`+
+    (dgTok()?'':' Without a Discogs token only tracklists from MusicBrainz can be fetched.')+(dgState.run?` Working: ${dgState.done} of ${dgState.total} this run.`:'')+(dgState.msg?' '+dgState.msg:'')};
 const dgRun=jobRunner({st:dgState,todo:dgTodo,text:dgText,prog:'dgprog',btn:'dgb',label:'Fetch details from Discogs',
-  work:r=>dgFetch(ridOf(r)),tries:4,wait:60000,every:10,slowMsg:'Discogs asked us to slow down, waiting a minute.',
+  // a release that only lacks its tracklist tries MusicBrainz first, which saves Discogs requests; without a token,
+  // releases that need Discogs are left for later
+  work:async r=>{const rid=ridOf(r);
+    if(!r.tld&&((r.dd&&r.crd)||!dgTok())){const t=await mbTracks(rid);if(t)return {tlOnly:t}}
+    if(!dgTok())return {skip:1};
+    return {d:await dgFetch(rid)}},tries:4,authMsg:"Discogs didn't accept your token. Check it below.",wait:60000,every:10,slowMsg:'Discogs asked us to slow down, waiting a minute.',
   netMsg:'Could not reach Discogs. Resume when you are online.',busyMsg:'Discogs is busy. Resume in a few minutes.',
-  apply:(r,d)=>{const rid=ridOf(r);recs.forEach(x=>{if(ridOf(x)!=rid)return;x.dd=1;x.crd=1;
-    if(d){x.rpmX=d.rpmX;x.dg=d.dg;x.ds=d.ds;if(!x.cty)x.cty=d.cty;if(!x.genre&&d.dg[0])x.genre=d.dg[0];if(d.cr.length)x.cr=d.cr;else delete x.cr;prep(x)}});artsVer++;return !!d},
+  apply:(r,res)=>{if(res.skip)return false;const rid=ridOf(r);
+    if(res.tlOnly){recs.forEach(x=>{if(ridOf(x)==rid){x.tl=res.tlOnly;x.tld=1}});return true}
+    const d=res.d;recs.forEach(x=>{if(ridOf(x)!=rid)return;const mbTl=x.tld&&x.tl&&x.tl.length;x.dd=1;x.crd=1;x.tld=1;
+    if(d){if(!mbTl)x.tl=d.tl;x.rpmX=d.rpmX;x.dg=d.dg;x.ds=d.ds;if(!x.cty)x.cty=d.cty;if(!x.genre&&d.dg[0])x.genre=d.dg[0];if(d.cr.length)x.cr=d.cr;else delete x.cr;prep(x)}});artsVer++;return !!d},
   after:()=>{if(view!='data')render()}});
 
 /* tempo (BPM) for 12" singles and EPs. For each release: Discogs track list → MusicBrainz recordings → AcousticBrainz BPM
@@ -1603,6 +1626,14 @@ async function mbRecs(rid){
   const k=await mb(`release/${m}?inc=recordings`);
   return (k.media||[]).flatMap(md=>(md.tracks||[]).map(t=>({p:t.number||'',t:t.title||'',id:t.recording&&t.recording.id}))).filter(x=>x.id);
 }
+async function mbTracks(rid){
+  const m=await mbRelease(rid);if(!m)return null;
+  const k=await mb(`release/${m}?inc=recordings+artist-credits`),md=k.media||[],multi=md.length>1;
+  const ac=c=>(c||[]).map(x=>(x.name||'')+(x.joinphrase||'')).join('').trim(),ra=akey(ac(k['artist-credit']));
+  const out=md.flatMap(d=>(d.tracks||[]).map(t=>{let p=String(t.number||t.position||'');if(multi&&/^\d+$/.test(p))p=d.position+'-'+p;
+    const o={p,t:t.title||''},a=ac(t['artist-credit']);if(a&&akey(a)!=ra)o.a=a;
+    if(t.length){const x=Math.round(t.length/1000);o.d=Math.floor(x/60)+':'+String(x%60).padStart(2,'0')}return o})).filter(t=>t.t);
+  return out.length?out:null}
 async function abBpm(ids){
   const out={};
   for(let i=0;i<ids.length;i+=25){
@@ -1617,7 +1648,8 @@ const trackBpm=t=>near(t.ab,t.dz)?Math.round((t.ab+t.dz)*5)/10:t.ab||t.dz||0;
 function bpmSuggest(T){const f=p=>T.find(p);const t=f(t=>near(t.ab,t.dz))||f(t=>t.ab)||f(t=>t.dz&&t.x)||f(t=>t.dz);return t?trackBpm(t):0}
 async function bpmLookup(r){
   const rid=ridOf(r);let tl=r.tl,disc=null;
-  if(!tl||!tl.length){const d=await dgFetch(rid);tl=d?d.tl:[];if(d)disc={rpmX:d.rpmX,dg:d.dg,ds:d.ds,cty:r.cty||d.cty,dd:1,crd:1,...(d.cr.length?{cr:d.cr}:{})}}
+  if(!tl||!tl.length){const t=await mbTracks(rid);if(t){tl=t;disc={tld:1}}}  // MusicBrainz first, then Discogs
+  if(!tl||!tl.length){const d=await dgFetch(rid);tl=d?d.tl:[];if(d)disc={rpmX:d.rpmX,dg:d.dg,ds:d.ds,cty:r.cty||d.cty,dd:1,crd:1,tld:1,...(d.cr.length?{cr:d.cr}:{})}}
   const mr=await mbRecs(rid),ab=mr.length?await abBpm(mr.map(x=>x.id)):{};
   const T=[];
   for(const t of tl){
@@ -1635,7 +1667,7 @@ const bpText=()=>{
     (bpState.run?` Working: ${bpState.done} of ${bpState.total} this run, ${bpState.found} found.`:'')+(bpState.msg?' '+bpState.msg:'')};
 const bpmRun=jobRunner({st:bpState,todo:bpmTodo,text:bpText,prog:'bpprog',btn:'bpb',label:'Fetch tempos',
   work:bpmLookup,tries:4,wait:60000,every:5,slowMsg:'A lookup service asked us to slow down, waiting a minute.',
-  netMsg:'Could not reach the lookup services. Resume when you are online.',busyMsg:'A lookup service is busy. Resume in a few minutes.',
+  netMsg:'Could not reach the lookup services. Resume when you are online.',busyMsg:'A lookup service is busy. Resume in a few minutes.',authMsg:'Discogs needs your token for some releases: add it under Details from Discogs.',
   apply:(r,res)=>{const rid=ridOf(r);recs.forEach(x=>{if(ridOf(x)!=rid)return;if(res.disc)Object.assign(x,res.disc);x.tl=res.tl;x.bpmT=res.T;x.bpmSug=res.sug;x.bpmD=1;prep(x)});return !!res.sug},
   after:()=>{if(view!='data')render()}});
 
@@ -3308,19 +3340,29 @@ function grOpen(id){if(!grData().n.has(id))return;
 let dPage=0;  // Data → App: 0 Phone storage, 1 App
 let dTab='col';try{dTab=KV.getItem('vinylDataTab')||'col'}catch(e){}
 const lkOpen=new Set();let lkAll=false;
+// the token field: shown until a token is saved, then only a line and Remove; the token itself is never shown again
+function dgTokHTML(){return dgTok()?`<div class="dtok"><p class="mute">Your Discogs token is saved on this phone.</p><button class="chip" id="dtokx">Remove token</button></div>`:
+  `<div class="dtok"><label for="dtok">Discogs token</label><p class="mute" style="margin:0 0 8px">Discogs now asks apps to sign in. Make a personal access token on <a href="https://www.discogs.com/settings/developers" target="_blank" rel="noopener">Discogs → Settings → Developers</a> and paste it here. It stays on this phone: it isn't in backups and is only ever sent to Discogs.</p>
+  <div class="frow"><input type="password" id="dtok" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste your token"><button class="chip" id="dtoks">Save</button></div><p class="mute" id="dtokmsg"></p></div>`}
+async function dgTokSave(){const i=$('#dtok'),m=$('#dtokmsg'),t=(i&&i.value||'').trim();if(!t){m.textContent='Paste your token first.';return}
+  m.textContent='Checking with Discogs…';
+  // Discogs leaves the cross-site headers off a refusal, so a wrong token shows up here as a failed request
+  let r;try{r=await fetch('https://api.discogs.com/oauth/identity',{headers:{Authorization:'Discogs token='+t}})}catch(e){m.textContent=navigator.onLine===false?"Couldn't reach Discogs. Try again when you're online.":"Discogs didn't accept this token. Check that you copied all of it.";return}
+  if(!r.ok){m.textContent="Discogs didn't accept this token. Check that you copied all of it.";return}
+  try{KV.setItem('vinylDgToken',t)}catch(e){}lkOpen.add('dg');dataView('Discogs token saved. Details from Discogs can look up again.')}
 function lkStats(){
   const rids=new Set(),albums=new Set(),done={dg:0,oy:0,sm:new Set()},oyHas=new Set(),bp12=new Set(),bpDone=new Set();
   recs.forEach(r=>{const rid=ridOf(r),num=/^\d+$/.test(rid);if(num)rids.add(rid);if(oyOK(r.oy))oyHas.add(rid);
     if(is12(r)&&num){bp12.add(rid);if(r.bpmD)bpDone.add(rid)}
     if(!isVarious(artKey(artName(r.artist)))){const k=smKey(r);albums.add(k);if(r.smd)done.sm.add(k)}});
-  const dgDone=new Set(recs.filter(r=>r.dd&&r.crd).map(ridOf)).size,allR=new Set(recs.map(ridOf));
+  const dgDone=new Set(recs.filter(r=>r.dd&&r.crd&&r.tld).map(ridOf)).size,allR=new Set(recs.map(ridOf));
   const oyDone=[...allR].filter(rid=>oyHas.has(rid)||(oyNone[rid]&&Date.now()-oyNone[rid]<30*864e5)).length;
   const g=artGroups();let ad=0;g.forEach((o,k)=>{const a=arts[k];if(a&&(a.m?a.e:Date.now()-(a.n||0)<=60*864e5))ad++});
   const pa=plcAreas(),pd=pa.filter(x=>x in plc.mb).length;
   return [
-    {id:'dg',name:'Details from Discogs',done:dgDone,total:rids.size,unit:'releases',sec:2.5,st:dgState,run:dgRun,prog:'dgprog',btn:'dgb',label:'Fetch details from Discogs',text:dgText,
-      what:'The exact speed, genres, styles and country of each release, and who produced, remixed or featured on it.',
-      more:`Your Discogs export leaves out the speed. It's filled in where the format makes it clear (LP 33⅓, 7" 45, shellac 78); this looks up the rest, records with an unclear speed first. Records without a genre get the first Discogs genre. About 24 releases a minute; it keeps going where it left off and sends each record's Discogs number to Discogs.`},
+    {id:'dg',name:'Details from Discogs',done:dgDone,total:rids.size,unit:'releases',sec:dgTok()?1.1:2.5,st:dgState,run:dgRun,prog:'dgprog',btn:'dgb',label:'Fetch details from Discogs',text:dgText,dep:dgTok()?'':'Needs your Discogs token',extra:dgTokHTML(),
+      what:'The exact speed, genres, styles and country of each release, its tracklist with track lengths, and who produced, remixed or featured on it.',
+      more:`Your Discogs export leaves out the speed. It's filled in where the format makes it clear (LP 33⅓, 7" 45, shellac 78); this looks up the rest, records with an unclear speed first. Records without a genre get the first Discogs genre. Tracklists come from MusicBrainz where it has the release, and from Discogs otherwise. With your token about 50 releases a minute; it keeps going where it left off and sends each record's Discogs number to Discogs and MusicBrainz.`},
     {id:'ar',name:'Artist connections',done:ad,total:g.size,unit:'artists',sec:8,st:artState,run:artRun,prog:'arprog',btn:'arb',label:'Fetch artist connections',text:artText,
       what:'Band members, groups, where artists come from, and the festivals and benefit concerts they played, for the graph in Lab.',
       more:`Looked up on MusicBrainz, most-collected artists first, at roughly an artist every five to ten seconds; it keeps going where it left off. An artist is found through one of your releases when it's linked to Discogs, otherwise by name (ignoring hyphens, apostrophes, a leading "The" and other spellings MusicBrainz knows) or by searching for one of your records. A joint credit such as "Eminem Featuring Dr. Dre" or a conductor with an orchestra takes its first artist's home town. Artists not found before version 109 get one more try. This sends Discogs numbers, artist names and album titles to MusicBrainz.`},
@@ -3407,7 +3449,7 @@ function dataView(msg=''){
         <div class="lkx"><p class="mute">Looked up as records scroll into view, and saved on this phone. Covers come from MusicBrainz and the Cover Art Archive.</p><div class="chips" style="margin:6px 0 0"><button class="chip" id="cvd">Test a cover lookup</button></div><p class="mute" id="cvmsg"></p></div></div>`+
       L2.map(x=>`<div class="lkr${lkOpen.has(x.id)?' open':''}${x.st&&x.st.run?' run':''}" id="lk-${x.id}"><button class="lkh" data-lko="${x.id}" aria-expanded="${lkOpen.has(x.id)}"><b>${x.name}</b><span id="lkn-${x.id}">${x.done.toLocaleString('en')} / ${x.total.toLocaleString('en')} ${x.unit}</span></button>
         <div class="lkb"><i id="lkb-${x.id}" style="width:${x.total?Math.max(1.5,x.done/x.total*100):0}%"></i></div>
-        <div class="lkx">${x.dep?`<p class="lkd">${x.dep}</p>`:''}<p class="mute">${x.what}</p>${more(x.more)}<p class="mute" id="${x.prog}">${x.text()}</p>${x.btn?`<button class="btn" id="${x.btn}">${x.st&&x.st.run?'Pause':x.label}</button>`:''}</div></div>`).join('');
+        <div class="lkx">${x.dep?`<p class="lkd">${x.dep}</p>`:''}<p class="mute">${x.what}</p>${more(x.more)}<p class="mute" id="${x.prog}">${x.text()}</p>${x.extra||''}${x.btn?`<button class="btn" id="${x.btn}">${x.st&&x.st.run?'Pause':x.label}</button>`:''}</div></div>`).join('');
     }else{
       const u=getUndo();
       h+=`<div class="qdots dpdots" role="tablist" aria-label="App pages">${['Phone storage','App'].map((t,i)=>`<button class="${i==dPage?'on':''}" data-dpg="${i}" role="tab" aria-selected="${i==dPage}" aria-label="${t}, page ${i+1} of 2"></button>`).join('')}</div>
@@ -3450,7 +3492,8 @@ function dataView(msg=''){
       gigs=g;saveGigs();const a=new Set(g.map(x=>akey(x.a))).size,m=recs.filter(r=>gigsFor(r).length).length;
       dataView(`Imported ${g.length} concerts by ${a} artists. ${m} of your records are by artists you've seen live.`)};
     on('gclr',async()=>{if(!await ask('Remove all imported concerts? Your records are not affected.','Remove concerts',true))return;gigs=[];saveGigs();dataView('Concerts removed.')});
-    on('oyb',oyRun);on('arb',artRun);on('plb',plcRun);on('smb',smRun);on('sib',siRun);on('dgb',dgRun);on('bpb',bpmRun);on('tdb',tdRun);on('lkall',runAll);
+    on('oyb',oyRun);on('arb',artRun);on('plb',plcRun);on('smb',smRun);on('sib',siRun);on('dgb',dgRun);on('dtoks',dgTokSave);on('dtokx',()=>{if(!confirm('Remove your Discogs token from this phone?'))return;try{KV.removeItem('vinylDgToken')}catch(e){}lkOpen.add('dg');dataView()});
+    if($('#dtok'))$('#dtok').onkeydown=e=>{if(e.key=='Enter')dgTokSave()};on('bpb',bpmRun);on('tdb',tdRun);on('lkall',runAll);
     on('upd',async()=>{$('#updmsg').textContent='Checking...';const m=await checkUpdate(true);if($('#updmsg'))$('#updmsg').textContent=m});
     on('cvt',()=>{try{KV.setItem('vinylCoverOff',covOn()?'1':'0')}catch(e){}dataView()});
     on('cvd',async()=>{$('#cvmsg').textContent='Testing...';const m=await covDiag();if($('#cvmsg'))$('#cvmsg').textContent=m});
@@ -3470,6 +3513,24 @@ const genreList=()=>[...new Set([...GENRES,...recs.map(r=>r.genre).filter(Boolea
 function setNote(r,g,c){r.genre=(g||'').trim();r.comment=(c||'').trim();prep(r)}
 // record sheet: format tags under the title (the speed is already in the line above), Discogs details below the comment
 const bigArtHTML=r=>thumbHTML(r).replace('class="thumb"','class="thumb big"').replace(/src="([^"]*)\/front-250"/,(m,u)=>`src="${u}/front-500" data-sm="${u}/front-250"`).replace('onerror="this.remove()"','onerror="if(this.dataset.sm){this.src=this.dataset.sm;delete this.dataset.sm}else this.remove()"');
+/* the tracklist on the full card, under the header: one row with the count and total length, tap to open. Vinyl is grouped by
+   side and multi-disc sets by disc, each with its length when every track has one; a track's own artist shows under its
+   title when it isn't the record's; 12" tempos from the tempo lookup sit in their track's row, tap one to use it */
+let tkOpen=false;try{tkOpen=KV.getItem('vinylTkOpen')=='1'}catch(e){}
+const durS=d=>{if(!d)return 0;return d.split(':').reduce((t,x)=>t*60+(+x),0)};
+const durF=n=>{const h=Math.floor(n/3600),m=Math.floor(n%3600/60),x=String(n%60).padStart(2,'0');return h?`${h}:${String(m).padStart(2,'0')}:${x}`:`${m}:${x}`};
+function tracksHTML(r){const tl=r.tl||[];
+  if(!tl.length)return r.tld?'':`<label>Tracklist</label><p class="mute" style="margin:0">Not looked up yet: Data → Lookups → Details from Discogs.</p>`;
+  const sum=l=>l.every(t=>t.d)?l.reduce((n,t)=>n+durS(t.d),0):0,ra=akey(artName(r.artist));
+  const grp=t=>{const p=t.p||'',d=p.match(/^(?:CD)?(\d+)[-.]\d+/i),v=p.match(/^([A-Z])\d*[a-z]?$/i);return d?'Disc '+d[1]:v?'Side '+v[1].toUpperCase():''};
+  const gs=[];tl.forEach(t=>{const g=grp(t),l=gs[gs.length-1];if(l&&l.g==g)l.l.push(t);else gs.push({g,l:[t]})});
+  const T=(r.bpmT||[]).filter(t=>t.ab||t.dz),bpm=t=>T.find(x=>x.p&&x.p==t.p)||T.find(x=>akey(x.t)==akey(t.t));
+  const src=t=>[t.ab?`${t.ab} AcousticBrainz`:'',t.dz?`${t.dz} Deezer${t.x?'':' (other mix?)'}`:''].filter(Boolean).join(' · ');
+  const row=t=>{const b=bpm(t),v=b&&trackBpm(b),a=t.a&&akey(artName(t.a))!=ra?t.a:'';
+    return `<div class="tkr"><span>${esc(t.p||'')}</span><span>${esc(t.t)}${a?`<em>${esc(a)}</em>`:''}</span><span>${t.d?esc(t.d):''}${v?`<button class="tkb" data-bu="${v}" title="${esc(src(b))}. Tap to use it" aria-label="Use ${v} BPM">${Math.round(v)}</button>`:''}</span></div>`};
+  const tot=sum(tl),head=gs.length>1||gs[0].g;
+  return `<label>Tracklist</label><div class="tkl${tkOpen?' open':''}" id="tkl"><button class="tkh" id="tkh" aria-expanded="${tkOpen}"><b>${plur(tl.length,'track')}${tot?' · '+durF(tot):''}</b><i aria-hidden="true">›</i></button>
+    <div class="tkx">${gs.map(g=>{const n=sum(g.l);return (head&&g.g?`<div class="tkg"><span>${esc(g.g)}</span><span>${n?durF(n):''}</span></div>`:'')+g.l.map(row).join('')}).join('')}</div></div>`}
 function tagRowHTML(r){const t=fmtTags(r.fmt);
   return t.length?`<div class="ftags">${t.map(x=>`<span class="tag">${esc(x)}</span>`).join('')}</div>`:''}
 function detailsHTML(r){
@@ -3582,7 +3643,7 @@ function tempoHTML(r){
   <button class="btn lsn${LS.on?' on':''}" id="lsn">${LS.on?'■ Stop listening':'● Listen'}</button>
   <div class="lviz${LS.on?' on':''}" id="lviz" aria-hidden="true">${'<i></i>'.repeat(LB)}</div>
   ${b?`<div class="qact" style="margin:10px 0 0"><button class="chip" id="bh">×½</button><button class="chip" id="bd">×2</button>${b.sure?'<button class="chip" id="bclr">Clear</button>':'<button class="chip on" id="bok">Confirm</button>'}</div>`:''}
-  ${T.length?`<div class="dl tks">${T.map(t=>`<div><span>${esc(t.p||'·')}</span><p class="gv">${esc(t.t)}<em>${esc(src(t))}</em><button class="chip sm" data-bu="${trackBpm(t)}">Use ${trackBpm(t)}</button></p></div>`).join('')}</div>`:''}`;
+  ${T.length&&!(r.tl&&r.tl.length)?`<div class="dl tks">${T.map(t=>`<div><span>${esc(t.p||'·')}</span><p class="gv">${esc(t.t)}<em>${esc(src(t))}</em><button class="chip sm" data-bu="${trackBpm(t)}">Use ${trackBpm(t)}</button></p></div>`).join('')}</div>`:''}${T.length&&r.tl&&r.tl.length?'<p class="mute" style="margin:8px 0 0">Each track\'s tempo is in the tracklist; tap one to use it.</p>':''}`;
 }
 /* sharing a record: plain text that works in any app, plus an optional picture card with the cover.
    Where the record is stored is never shared. The choices are remembered on this phone */
@@ -3671,6 +3732,7 @@ function recSheetHTML(r,st){
   }
   return `${shareArtHTML(r)}<div class="sh shd"><div><b>${esc(r.title)}</b><span class="s">${esc(r.artist)}</span><span class="s">${metaHTML(r)}</span><span class="tw">${tagHTML(r)}${liveTag(r)}${rqChip(r)}</span></div><div class="rcol">${bpmChip(r)}${graphIconHTML(r)}</div></div>
     ${tagRowHTML(r)}
+    ${tracksHTML(r)}
     <label>Selection</label>${selSegHTML(r)}
     ${tempoHTML(r)}
     <label>Listening</label><p class="mute" style="margin:0 0 8px">${ago(r.played)}${nPlays(r)>1?` · ${nPlays(r)} plays in all`:''}${r.nx?' · In play next':''}</p>
@@ -3734,6 +3796,7 @@ function openRecSheet(id){
       }catch(err){draw();say(err&&err.name=='NotAllowedError'?'Microphone not allowed. Allow it in the browser settings':(err&&err.message)||'Could not start the microphone')}
     };
     body.querySelectorAll('[data-bu]').forEach(b=>b.onclick=()=>setBpm(+b.dataset.bu));
+    if($('#tkh'))$('#tkh').onclick=()=>{tkOpen=!tkOpen;$('#tkl').classList.toggle('open',tkOpen);$('#tkh').setAttribute('aria-expanded',tkOpen);try{KV.setItem('vinylTkOpen',tkOpen?'1':'0')}catch(e){}};
     $('#cx').onclick=()=>{clearTimeout(tapT);closeSheet()};
     if($('#ok'))$('#ok').onclick=()=>{place(r,sec?lid:null,sec,sec?parseInt($('#pos').value)||null:null);sheetDirty=true;closeSheet()};
     if($('#rm'))$('#rm').onclick=()=>{place(r,null,null);sheetDirty=true;closeSheet()};
