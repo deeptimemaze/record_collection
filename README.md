@@ -1,6 +1,6 @@
 # Crate
 
-A small installable web app for keeping track of where your records and CDs are stored. Import your collection from Discogs, place each record in a storage location, and search by artist or title to find out where it sits.
+A small installable web app for keeping track of where your records and CDs are stored. Import your collection from Discogs, place each record in a storage location, and search by artist or title to find out exactly where it sits.
 
 ## Features
 
