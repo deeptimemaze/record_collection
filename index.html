@@ -313,12 +313,15 @@ button.t .tw{display:block}
 .rec.rq{background:var(--rqb);border-color:var(--rqf);color:var(--rqf);--ink:var(--rqf);--mute:var(--rqf);--line2:var(--rqf);--hl:var(--rqf);--hl-t:var(--rqf);
   --az:var(--rqf);--az-glow:none;--thumb:var(--rqb);--sc:var(--rqf)!important}
 .rec.rq ::selection{background:var(--rqf);color:var(--rqb)}
+/* black on lime reads lighter than lime on black, so in the dark theme the text on a reacquired card is a step heavier */
+.rec.rq{--rw-b:800;--rw-s:600;--rw-t:700;--rw-c:800}
+@media(prefers-color-scheme:light){:root:not([data-theme=dark]) .rec.rq{--rw-b:700;--rw-s:400;--rw-t:600;--rw-c:700}}:root[data-theme=light] .rec.rq{--rw-b:700;--rw-s:400;--rw-t:600;--rw-c:700}
+.rec.rq b{font-weight:var(--rw-b)}.rec.rq span.s{font-weight:var(--rw-s)}.rec.rq .loc,.rec.rq .tag{font-weight:var(--rw-t)}.rec.rq .bpmc{font-weight:var(--rw-c)}
 /* read out by screen readers only, so the card's colour isn't the only sign */
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .loc.live{margin-left:4px;color:var(--hl-t);border-color:var(--hl)}
 .rcol{flex:none;align-self:stretch;display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;gap:4px}
-.bpmc{display:inline-block;padding:3px 7px;border:2px solid var(--az);border-radius:7px!important;color:var(--az);font:700 11px/1.2 var(--mono);letter-spacing:.04em;white-space:nowrap;
-  box-shadow:var(--az-glow),inset var(--az-glow);text-shadow:var(--az-glow)}
+.bpmc{display:inline-block;padding:3px 7px;border:2px solid var(--az);border-radius:7px!important;color:var(--az);font:700 11px/1.2 var(--mono);letter-spacing:.04em;white-space:nowrap}
 .bpmc.sug{border-style:dashed;opacity:.8;font-weight:600}
 .pnote{display:flex;align-items:center;gap:10px;margin:14px 0 0;padding:8px 10px;border:2px solid var(--hl);font:600 11px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.06em}.pnote span{flex:1}
 
@@ -515,6 +518,11 @@ label.ck input{width:20px;height:20px}
 .tkr{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:8px;align-items:baseline;padding:5px 0;font-size:13px;line-height:1.35}
 .tkr>span:first-child{color:var(--mute);font-size:11px}.tkr em{display:block;font-style:normal;font-size:11px;color:var(--mute)}
 .tkr>span:last-child{display:flex;align-items:center;gap:6px;color:var(--mute);font-size:12px;white-space:nowrap}
+.tkr{margin-left:-8px;padding-left:8px}
+.tkr [data-tk]{position:relative;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.tkr [data-tk]::after{content:"";position:absolute;left:0;bottom:-3px;width:0;height:2px;background:var(--meter)}
+.tkr [data-tk].hold::after{width:100%;transition:width .5s linear}
+.tkr.tkf{box-shadow:inset 2px 0 0 var(--meter)}.tkr.tkf>span:nth-child(2){color:var(--meter);font-weight:700}.tkn{color:var(--meter)}
 .tkb{padding:1px 5px;background:none;border:1.5px solid var(--az);border-radius:6px!important;color:var(--az);font:700 10px/1.3 var(--mono)}
 .tks{margin-top:10px}
 .dtok{margin:10px 0 4px}.dtok label{margin-top:0}.dtok .frow{display:flex;gap:8px}.dtok input{min-height:42px;padding:8px 12px}.dtok a{color:var(--hl-t)}.tks div{grid-template-columns:34px 1fr}.tks em{display:block;font-style:normal;font-size:11px;color:var(--mute)}
@@ -590,7 +598,7 @@ label.ck input{width:20px;height:20px}
 })();
 </script>
 <script id="crate-main" type="text/x-crate">
-const APP_VERSION=126,APP_DATE='29 Nov 2026';
+const APP_VERSION=127,APP_DATE='29 Nov 2026';
 const COVER_CACHE='vinyl-covers-2'; // must match COVERS in sw.js
 const DEFAULT_LOCS=[
  {id:'kallax',name:'Kallax shelf',mode:'grid',cols:3,rows:4,cap:0,formats:['lp']},
@@ -647,7 +655,7 @@ const KEEP0=new Set(['price','pos','section']);
 function slimRec(r){const o={};for(const k in r){const v=r[k];if(k=='k'||k=='sk'||v===''||v==null||v===false)continue;
   if(Array.isArray(v)&&!v.length)continue;if(v===0&&!KEEP0.has(k))continue;o[k]=v}return o}
 function save(){try{KV.setItem('vinylRecs2',JSON.stringify(recs.map(slimRec)));KV.setItem('vinylLocs',JSON.stringify(locs))}
-  catch(e){if(!saveWarned){saveWarned=true;toast("Couldn't save your changes: Crate's storage on this phone is full. See Data → Phone storage.",true)}}}
+  catch(e){if(!saveWarned){saveWarned=true;toast("Couldn't save your changes: Crate's storage on this phone is full. See Data → App → Phone storage.",true)}}}
 function toast(text,err=false){const t=document.createElement('div');t.className='toast'+(err?' err':'');t.setAttribute('role','alert');t.textContent=text;
   document.body.appendChild(t);setTimeout(()=>t.remove(),err?9000:4000)}
 
@@ -1703,7 +1711,7 @@ function liveSheetHTML(r){
     return `<div><span>${esc(gigDate(g.d))}</span><p class="gv">${esc(gigPlace(g))}${g.a&&akey(g.a)!=akey(r.artist)?` · ${esc(g.a)}`:''}${hit?`<br><b class="hit">Played “${esc(hit)}”</b>`:''}${g.u?` <a class="dlink sm" href="${esc(g.u)}" target="_blank" rel="noopener">Setlist ↗</a>`:''}</p></div>`}).join('')}</div>`;
 }
 function liveHTML(){
-  if(!gigs.length)return '<div class="empty">No concerts yet.<br>Data → Concerts explains how to bring them in from setlist.fm.</div>';
+  if(!gigs.length)return '<div class="empty">No concerts yet.<br>Data → Collection → Concerts (CSV) explains how to bring them in from setlist.fm.</div>';
   const own=new Map();recs.forEach(r=>aParts(r.artist).forEach(k=>own.set(k,(own.get(k)||0)+1)));
   const ownN=g=>own.get(akey(g.a))||0;
   const by=f=>{const m={};gigs.forEach(g=>{const k=f(g);if(k)m[k]=(m[k]||0)+1});return m};
@@ -2375,7 +2383,7 @@ function graphHTML(){
   <div class="chips" id="gres" style="margin:6px 0 0"></div>
   <div class="vfit gbox" id="gbox"><svg id="gsvg" viewBox="0 0 ${GW} ${GH}" role="group" aria-label="Graph of artists, labels and genres"></svg>
     <button class="fx gkeyb" id="gkeyb" aria-expanded="false" aria-controls="gkeyc" aria-label="Key" title="Key">◇</button>
-    <div class="gkey" id="gkeyc" hidden><span><svg width="14" height="14"><circle cx="7" cy="7" r="6" fill="var(--hl)"/></svg>Artist</span><span><svg width="14" height="14"><rect x="1" y="1" width="12" height="12" fill="var(--thumb)" stroke="var(--mute)" stroke-width="1.5"/></svg>Label</span><span><svg width="16" height="16"><polygon points="14,8 11,13.2 5,13.2 2,8 5,2.8 11,2.8" fill="none" stroke="var(--ink)" stroke-width="1.5"/></svg>Genre</span><span><svg width="14" height="14"><circle cx="7" cy="7" r="5" fill="none" stroke="var(--hl)" stroke-width="1.5"/></svg>Member or group, no records here</span><span><svg width="14" height="14"><rect x="3" y="3" width="8" height="8" transform="rotate(45 7 7)" fill="none" stroke="var(--ink)" stroke-width="1.5"/></svg>Place</span><span><svg width="14" height="14"><circle cx="7" cy="7" r="5" fill="none" stroke="var(--s2)" stroke-width="1.5"/></svg>Producer or remixer</span><span><svg width="18" height="14"><path d="M2 3h14v2.5a1.5 1.5 0 0 0 0 3v2.5h-14v-2.5a1.5 1.5 0 0 0 0-3z" fill="none" stroke="var(--ink)" stroke-width="1.5"/></svg>Special event</span><span><svg width="18" height="14"><path d="M2 3h14v2.5a1.5 1.5 0 0 0 0 3v2.5h-14v-2.5a1.5 1.5 0 0 0 0-3z" fill="none" stroke="var(--hl)" stroke-width="1.5"/></svg>Your concert</span><span><svg width="22" height="14"><line x1="2" y1="7" x2="15" y2="7" stroke="var(--az)" stroke-width="1.5"/><polygon points="20,7 14,4 14,10" fill="var(--az)"/></svg>Sampled into</span><span><svg width="22" height="14"><line x1="2" y1="7" x2="15" y2="7" stroke="var(--s3)" stroke-width="1.5" stroke-dasharray="4 2"/><polygon points="20,7 14,4 14,10" fill="var(--s3)"/></svg>Influenced</span><span><svg width="16" height="16"><polygon points="8,1 9.8,6 15,6 10.8,9.2 12.4,14.5 8,11.3 3.6,14.5 5.2,9.2 1,6 6.2,6" fill="none" stroke="var(--ink)" stroke-width="1.5"/></svg>Award</span><span><svg width="14" height="14"><circle cx="7" cy="7" r="5" fill="none" stroke="var(--mute)" stroke-width="1.5" stroke-dasharray="2 2"/></svg>Decade started</span><span><svg width="22" height="14"><line x1="2" y1="7" x2="20" y2="7" stroke="var(--hl)" stroke-width="1.5" stroke-dasharray="1 3"/></svg>Similar</span><p class="mute gkh">${(()=>{const g=artGroups();let d=0;g.forEach((o,k)=>{if(arts[k])d++});return d<g.size?`Band members, groups and places come from <b>Data → Artist connections</b>: ${d} of ${g.size} artists looked up so far.`:'Band members, groups and places come from MusicBrainz.'})()}</p></div>
+    <div class="gkey" id="gkeyc" hidden><span><svg width="14" height="14"><circle cx="7" cy="7" r="6" fill="var(--hl)"/></svg>Artist</span><span><svg width="14" height="14"><rect x="1" y="1" width="12" height="12" fill="var(--thumb)" stroke="var(--mute)" stroke-width="1.5"/></svg>Label</span><span><svg width="16" height="16"><polygon points="14,8 11,13.2 5,13.2 2,8 5,2.8 11,2.8" fill="none" stroke="var(--ink)" stroke-width="1.5"/></svg>Genre</span><span><svg width="14" height="14"><circle cx="7" cy="7" r="5" fill="none" stroke="var(--hl)" stroke-width="1.5"/></svg>Member or group, no records here</span><span><svg width="14" height="14"><rect x="3" y="3" width="8" height="8" transform="rotate(45 7 7)" fill="none" stroke="var(--ink)" stroke-width="1.5"/></svg>Place</span><span><svg width="14" height="14"><circle cx="7" cy="7" r="5" fill="none" stroke="var(--s2)" stroke-width="1.5"/></svg>Producer or remixer</span><span><svg width="18" height="14"><path d="M2 3h14v2.5a1.5 1.5 0 0 0 0 3v2.5h-14v-2.5a1.5 1.5 0 0 0 0-3z" fill="none" stroke="var(--ink)" stroke-width="1.5"/></svg>Special event</span><span><svg width="18" height="14"><path d="M2 3h14v2.5a1.5 1.5 0 0 0 0 3v2.5h-14v-2.5a1.5 1.5 0 0 0 0-3z" fill="none" stroke="var(--hl)" stroke-width="1.5"/></svg>Your concert</span><span><svg width="22" height="14"><line x1="2" y1="7" x2="15" y2="7" stroke="var(--az)" stroke-width="1.5"/><polygon points="20,7 14,4 14,10" fill="var(--az)"/></svg>Sampled into</span><span><svg width="22" height="14"><line x1="2" y1="7" x2="15" y2="7" stroke="var(--s3)" stroke-width="1.5" stroke-dasharray="4 2"/><polygon points="20,7 14,4 14,10" fill="var(--s3)"/></svg>Influenced</span><span><svg width="16" height="16"><polygon points="8,1 9.8,6 15,6 10.8,9.2 12.4,14.5 8,11.3 3.6,14.5 5.2,9.2 1,6 6.2,6" fill="none" stroke="var(--ink)" stroke-width="1.5"/></svg>Award</span><span><svg width="14" height="14"><circle cx="7" cy="7" r="5" fill="none" stroke="var(--mute)" stroke-width="1.5" stroke-dasharray="2 2"/></svg>Decade started</span><span><svg width="22" height="14"><line x1="2" y1="7" x2="20" y2="7" stroke="var(--hl)" stroke-width="1.5" stroke-dasharray="1 3"/></svg>Similar</span><p class="mute gkh">${(()=>{const g=artGroups();let d=0;g.forEach((o,k)=>{if(arts[k])d++});return d<g.size?`Band members, groups and places come from <b>Data → Lookups → Artist connections</b>: ${d} of ${g.size} artists looked up so far.`:'Band members, groups and places come from MusicBrainz.'})()}</p></div>
     <div class="ginfo vinfo" id="ginfo"></div></div>`;
 }
 function grMount(){
@@ -3515,8 +3523,11 @@ function setNote(r,g,c){r.genre=(g||'').trim();r.comment=(c||'').trim();prep(r)}
 const bigArtHTML=r=>thumbHTML(r).replace('class="thumb"','class="thumb big"').replace(/src="([^"]*)\/front-250"/,(m,u)=>`src="${u}/front-500" data-sm="${u}/front-250"`).replace('onerror="this.remove()"','onerror="if(this.dataset.sm){this.src=this.dataset.sm;delete this.dataset.sm}else this.remove()"');
 /* the tracklist on the full card, under the header: one row with the count and total length, tap to open. Vinyl is grouped by
    side and multi-disc sets by disc, each with its length when every track has one; a track's own artist shows under its
-   title when it isn't the record's; 12" tempos from the tempo lookup sit in their track's row, tap one to use it */
+   title when it isn't the record's; 12" tempos from the tempo lookup sit in their track's row, tap one to use it.
+   Hold a title for half a second to make it a favourite (r.tf: the titles' keys, so they survive a new tracklist from the
+   other source); favourites get a lime line and a bold lime title, and the closed row counts them */
 let tkOpen=false;try{tkOpen=KV.getItem('vinylTkOpen')=='1'}catch(e){}
+const tkKey=t=>akey(t.t)||t.p||'',tkIsFav=(r,t)=>(r.tf||[]).includes(tkKey(t));
 const durS=d=>{if(!d)return 0;return d.split(':').reduce((t,x)=>t*60+(+x),0)};
 const durF=n=>{const h=Math.floor(n/3600),m=Math.floor(n%3600/60),x=String(n%60).padStart(2,'0');return h?`${h}:${String(m).padStart(2,'0')}:${x}`:`${m}:${x}`};
 function tracksHTML(r){const tl=r.tl||[];
@@ -3527,9 +3538,9 @@ function tracksHTML(r){const tl=r.tl||[];
   const T=(r.bpmT||[]).filter(t=>t.ab||t.dz),bpm=t=>T.find(x=>x.p&&x.p==t.p)||T.find(x=>akey(x.t)==akey(t.t));
   const src=t=>[t.ab?`${t.ab} AcousticBrainz`:'',t.dz?`${t.dz} Deezer${t.x?'':' (other mix?)'}`:''].filter(Boolean).join(' · ');
   const row=t=>{const b=bpm(t),v=b&&trackBpm(b),a=t.a&&akey(artName(t.a))!=ra?t.a:'';
-    return `<div class="tkr"><span>${esc(t.p||'')}</span><span>${esc(t.t)}${a?`<em>${esc(a)}</em>`:''}</span><span>${t.d?esc(t.d):''}${v?`<button class="tkb" data-bu="${v}" title="${esc(src(b))}. Tap to use it" aria-label="Use ${v} BPM">${Math.round(v)}</button>`:''}</span></div>`};
-  const tot=sum(tl),head=gs.length>1||gs[0].g;
-  return `<label>Tracklist</label><div class="tkl${tkOpen?' open':''}" id="tkl"><button class="tkh" id="tkh" aria-expanded="${tkOpen}"><b>${plur(tl.length,'track')}${tot?' · '+durF(tot):''}</b><i aria-hidden="true">›</i></button>
+    return `<div class="tkr${tkIsFav(r,t)?' tkf':''}"><span>${esc(t.p||'')}</span><span data-tk="${esc(tkKey(t))}">${esc(t.t)}${a?`<em>${esc(a)}</em>`:''}</span><span>${t.d?esc(t.d):''}${v?`<button class="tkb" data-bu="${v}" title="${esc(src(b))}. Tap to use it" aria-label="Use ${v} BPM">${Math.round(v)}</button>`:''}</span></div>`};
+  const tot=sum(tl),head=gs.length>1||gs[0].g,nf=tl.filter(t=>tkIsFav(r,t)).length;
+  return `<label>Tracklist</label><div class="tkl${tkOpen?' open':''}" id="tkl"><button class="tkh" id="tkh" aria-expanded="${tkOpen}"><b>${plur(tl.length,'track')}${tot?' · '+durF(tot):''}${nf?` · <span class="tkn">★ ${nf}</span>`:''}</b><i aria-hidden="true">›</i></button>
     <div class="tkx">${gs.map(g=>{const n=sum(g.l);return (head&&g.g?`<div class="tkg"><span>${esc(g.g)}</span><span>${n?durF(n):''}</span></div>`:'')+g.l.map(row).join('')}).join('')}</div></div>`}
 function tagRowHTML(r){const t=fmtTags(r.fmt);
   return t.length?`<div class="ftags">${t.map(x=>`<span class="tag">${esc(x)}</span>`).join('')}</div>`:''}
@@ -3539,7 +3550,7 @@ function detailsHTML(r){
     ['Label',[uniqList(r.label),r.catno].filter(Boolean).join(' · ')],
     ['Pressing',origY(r)&&r.year&&r.year!=origY(r)?`This edition ${r.year}`:''],
     ['Country',r.cty],
-    ['Speed',isVinyl(r)?(v?rpmTxt(v)+(r.rpmX?'':' (from the format)'):(r.dd?'Not listed on Discogs':'Not known yet. Data → Fetch details from Discogs')):''],
+    ['Speed',isVinyl(r)?(v?rpmTxt(v)+(r.rpmX?'':' (from the format)'):(r.dd?'Not listed on Discogs':'Not known yet. Data → Lookups → Details from Discogs')):''],
     ['Genres',(r.dg||[]).join(', ')],['Styles',(r.ds||[]).join(', ')],
     ['Rating',r.rating?'★'.repeat(r.rating)+'☆'.repeat(5-r.rating):''],
     ['Condition',[r.mc?'Media '+cond(r.mc):'',r.sc?'Sleeve '+cond(r.sc):''].filter(Boolean).join(' · ')],
@@ -3796,6 +3807,16 @@ function openRecSheet(id){
       }catch(err){draw();say(err&&err.name=='NotAllowedError'?'Microphone not allowed. Allow it in the browser settings':(err&&err.message)||'Could not start the microphone')}
     };
     body.querySelectorAll('[data-bu]').forEach(b=>b.onclick=()=>setBpm(+b.dataset.bu));
+    // hold a track title for half a second to make it a favourite, or to take it away; a scroll or a short tap does nothing
+    body.querySelectorAll('[data-tk]').forEach(el=>{let tm=null,x0=0,y0=0;
+      const stop=()=>{clearTimeout(tm);tm=null;el.classList.remove('hold')};
+      el.addEventListener('pointerdown',e=>{if(e.button)return;x0=e.clientX;y0=e.clientY;el.classList.add('hold');
+        tm=setTimeout(()=>{tm=null;el.classList.remove('hold');const k=el.dataset.tk,f=r.tf||[],on=!f.includes(k);
+          r.tf=on?[...f,k]:f.filter(x=>x!=k);if(!r.tf.length)delete r.tf;save();
+          const t=(r.tl||[]).find(x=>tkKey(x)==k);toast(`${on?'★ Favourite':'No longer a favourite'}: ${t?t.t:''}`);draw()},500)});
+      el.addEventListener('pointermove',e=>{if(tm&&Math.hypot(e.clientX-x0,e.clientY-y0)>10)stop()});
+      ['pointerup','pointercancel','pointerleave'].forEach(n=>el.addEventListener(n,()=>{if(tm)stop()}));
+      el.addEventListener('contextmenu',e=>e.preventDefault())});
     if($('#tkh'))$('#tkh').onclick=()=>{tkOpen=!tkOpen;$('#tkl').classList.toggle('open',tkOpen);$('#tkh').setAttribute('aria-expanded',tkOpen);try{KV.setItem('vinylTkOpen',tkOpen?'1':'0')}catch(e){}};
     $('#cx').onclick=()=>{clearTimeout(tapT);closeSheet()};
     if($('#ok'))$('#ok').onclick=()=>{place(r,sec?lid:null,sec,sec?parseInt($('#pos').value)||null:null);sheetDirty=true;closeSheet()};
