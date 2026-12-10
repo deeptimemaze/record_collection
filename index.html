@@ -312,6 +312,8 @@ button.t .tw{display:block}
 @media(prefers-color-scheme:light){:root:not([data-theme=dark]) .rec.rq{--rqb:#000;--rqf:#c6ff00}}:root[data-theme=light] .rec.rq{--rqb:#000;--rqf:#c6ff00}
 .rec.rq{background:var(--rqb);border-color:var(--rqf);color:var(--rqf);--ink:var(--rqf);--mute:var(--rqf);--line2:var(--rqf);--hl:var(--rqf);--hl-t:var(--rqf);
   --az:var(--rqf);--az-glow:none;--thumb:var(--rqb);--sc:var(--rqf)!important}
+.rec{--cbg:var(--card)}.rec.rq{--cbg:var(--rqb)}
+.rec .cat{position:absolute;top:-7px;right:12px;z-index:2;padding:0 5px;background:var(--cbg);color:var(--mute);font:500 9px/12px var(--mono);letter-spacing:.14em;white-space:nowrap;pointer-events:none}
 .rec.rq ::selection{background:var(--rqf);color:var(--rqb)}
 /* black on lime reads lighter than lime on black, so in the dark theme the text on a reacquired card is a step heavier */
 .rec.rq{--rw-b:800;--rw-s:600;--rw-t:700;--rw-c:800}
@@ -323,6 +325,10 @@ button.t .tw{display:block}
 .rcol{flex:none;align-self:stretch;display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;gap:4px}
 .bpmc{display:inline-block;padding:3px 7px;border:2px solid var(--az);border-radius:7px!important;color:var(--az);font:700 11px/1.2 var(--mono);letter-spacing:.04em;white-space:nowrap}
 .bpmc.sug{border-style:dashed;opacity:.8;font-weight:600}
+/* the beat: a small bar in the chip flashes once per beat at the record's tempo, so the list holds many rhythms */
+.bpmc::before{content:"";display:inline-block;width:3px;height:9px;margin-right:5px;vertical-align:-1px;background:currentColor;animation:beat var(--bt,.5s) linear infinite}
+@keyframes beat{0%{opacity:1}35%,100%{opacity:.15}}
+@media(prefers-reduced-motion:reduce){.bpmc::before{animation:none;opacity:.6}}
 .pnote{display:flex;align-items:center;gap:10px;margin:14px 0 0;padding:8px 10px;border:2px solid var(--hl);font:600 11px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.06em}.pnote span{flex:1}
 
 /* bottom bar */
@@ -370,6 +376,13 @@ label.ck input{width:20px;height:20px}
 #sheet.open{display:flex}
 #sheet>div{width:100%;max-width:560px;max-height:92vh;max-height:92dvh;margin:0 auto;padding:20px 16px calc(18px + env(safe-area-inset-bottom));overflow:auto;overscroll-behavior:contain;
   background:var(--bg);border:2px solid var(--bd);border-top-color:var(--y);border-bottom:0;box-shadow:0 -1px 0 var(--y),var(--glow)}
+/* the full card as a dossier: its sections are numbered 01 /, 02 /… and small crosshairs mark the corners */
+#sheetbody:has(.shd){counter-reset:dsec;--chc:var(--mute);background:
+  linear-gradient(var(--chc),var(--chc)) 5px 9px/9px 1px no-repeat,linear-gradient(var(--chc),var(--chc)) 9px 5px/1px 9px no-repeat,
+  linear-gradient(var(--chc),var(--chc)) right 5px top 9px/9px 1px no-repeat,linear-gradient(var(--chc),var(--chc)) right 9px top 5px/1px 9px no-repeat,
+  linear-gradient(var(--chc),var(--chc)) left 5px bottom 9px/9px 1px no-repeat,linear-gradient(var(--chc),var(--chc)) left 9px bottom 5px/1px 9px no-repeat,
+  linear-gradient(var(--chc),var(--chc)) right 5px bottom 9px/9px 1px no-repeat,linear-gradient(var(--chc),var(--chc)) right 9px bottom 5px/1px 9px no-repeat,var(--bg)}
+#sheetbody:has(.shd) label:not(.ck)::before{counter-increment:dsec;content:counter(dsec,decimal-leading-zero) " /";width:auto;height:auto;background:none;color:var(--hl-t);letter-spacing:.06em}
 .sht{display:block;font:700 17px/1.25 var(--mono);text-transform:uppercase;letter-spacing:.04em}
 .sh{display:flex;align-items:flex-start;gap:8px}.sh>div{flex:1;min-width:0}.sh>.rcol{flex:none;min-width:0}
 .shd b{display:block;font-size:14px;font-weight:700;line-height:1.3}
@@ -598,7 +611,7 @@ label.ck input{width:20px;height:20px}
 })();
 </script>
 <script id="crate-main" type="text/x-crate">
-const APP_VERSION=127,APP_DATE='29 Nov 2026';
+const APP_VERSION=128,APP_DATE='29 Nov 2026';
 const COVER_CACHE='vinyl-covers-2'; // must match COVERS in sw.js
 const DEFAULT_LOCS=[
  {id:'kallax',name:'Kallax shelf',mode:'grid',cols:3,rows:4,cap:0,formats:['lp']},
@@ -1040,7 +1053,7 @@ const origY=r=>oyOK(r.oy)?r.oy.slice(0,4):'';
 const effY=r=>parseInt(origY(r)||r.year);
 const effD=r=>oyOK(r.oy)?r.oy:String(r.year||'');
 // top-right corner of a card: the BPM chip, dashed while it's only a suggestion
-const bpmChip=r=>{const b=bpmOf(r);return b?`<span class="bpmc${b.sure?'':' sug'}" title="${b.sure?'Tempo':'Suggested tempo, may be half or double'}">${bpmTxt(b)}</span>`:''};
+const bpmChip=r=>{const b=bpmOf(r);return b?`<span class="bpmc${b.sure?'':' sug'}" style="--bt:${(60/b.v).toFixed(3)}s" title="${b.sure?'Tempo':'Suggested tempo, may be half or double'}">${bpmTxt(b)}</span>`:''};
 const rcolHTML=r=>{const c=bpmChip(r);return c?`<div class="rcol">${c}</div>`:''};
 // the full card's Select chip: outlined when off, lime with a tick when on
 // the three selections: long-press a card to step through them (and back to none); the full card picks one directly
@@ -1092,6 +1105,10 @@ const playedToday=r=>r.played==today();
 const playBtns=r=>`<div class="qact"><button class="chip${playedToday(r)?' on':''}" data-play="${esc(r.id)}" aria-pressed="${playedToday(r)}">${playedToday(r)?'✓ Played today':'Played today'}</button><button class="chip${r.nx?' on':''}" data-qt="${esc(r.id)}" aria-pressed="${!!r.nx}">${r.nx?'✓ In play next':'Add to play next'}</button>${r.played?`<button class="chip" data-unplay="${esc(r.id)}">Remove last play</button>`:''}</div>`;
 const nPlays=r=>(r.plays||[]).length;
 // reacquired: a record you owned before and bought again. Tap the chip on the full card to set or clear it
+/* the catalogue strip: a small serial set into the top edge of each card: Discogs number, speed, country */
+const CTY={'UK':'UK','US':'US','Europe':'EU','Germany':'DE','Netherlands':'NL','Sweden':'SE','France':'FR','Japan':'JP','Italy':'IT','Canada':'CA','Spain':'ES','Belgium':'BE','Australia':'AU','Norway':'NO','Denmark':'DK','Finland':'FI','Austria':'AT','Switzerland':'CH','Brazil':'BR','Jamaica':'JM','UK & Europe':'UK/EU','USA & Canada':'US/CA','Worldwide':'WW'};
+function catTxt(r){const rid=ridOf(r);if(!/^\d+$/.test(rid))return '';const v=isVinyl(r)&&rpmOf(r),c=r.cty?CTY[r.cty]||r.cty.slice(0,3).toUpperCase():'';
+  return ['R/'+rid,v?rpmTxt(v).replace(' rpm',''):'',c].filter(Boolean).join(' · ')}
 const rqChip=r=>`<button class="loc rqc${r.rq?' on':''}" data-rq="${esc(r.id)}" aria-pressed="${!!r.rq}">${r.rq?'↻ Reacquired':'↻ Owned before?'}</button>`;
 function recHTML(r,lead='',extra=''){
   // the text area is a real button (keyboard and screen readers); a selected record gets hatching behind its album art and coloured outlines.
@@ -1099,7 +1116,7 @@ function recHTML(r,lead='',extra=''){
   const n=view=='fav'?qOrder.indexOf(r.id)+1:0;
   const art=n?`<span class="thumb qn" role="button" aria-label="Number ${n} to place. Tap to take it out">${n}</span>`:thumbHTML(r);
   const gone=view=='fav'&&selTab&&r.fav!=selTab;
-  return `<div class="rec${r.fav?' sel':''}${r.fav>1?' sl'+r.fav:''}${n?' q':''}${gone?' gone':''}${r.rq?' rq':''}" data-id="${esc(r.id)}">${lead||art}<button class="t" data-id="${esc(r.id)}"><b>${esc(r.title)}</b><span class="s">${esc(r.artist)}</span><span class="s">${metaHTML(r)}</span>${r.rq?'<span class="vh">Reacquired</span>':''}${noteHTML(r)}${extra}${lead?'':`<span class="tw">${tagHTML(r)}${liveTag(r)}</span>`}</button>${rcolHTML(r)}</div>`;
+  return `<div class="rec${r.fav?' sel':''}${r.fav>1?' sl'+r.fav:''}${n?' q':''}${gone?' gone':''}${r.rq?' rq':''}" data-id="${esc(r.id)}">${catTxt(r)?`<span class="cat" aria-hidden="true">${esc(catTxt(r))}</span>`:''}${lead||art}<button class="t" data-id="${esc(r.id)}"><b>${esc(r.title)}</b><span class="s">${esc(r.artist)}</span><span class="s">${metaHTML(r)}</span>${r.rq?'<span class="vh">Reacquired</span>':''}${noteHTML(r)}${extra}${lead?'':`<span class="tw">${tagHTML(r)}${liveTag(r)}</span>`}</button>${rcolHTML(r)}</div>`;
 }
 function matches(){
   const fo=view=='fav',w=fo?[]:qWords();  // Selected has no search, so a search on Records doesn't narrow it
@@ -1267,7 +1284,14 @@ function selNote(id){
 
 // page headings in Japanese, with the English name as a small tag on the right; the bottom tabs stay in English
 const JA={Records:'レコード',Storage:'収納',Selected:'選択',Explore:'探索',Data:'データ'};
-const setH=en=>{$('#h').innerHTML=`<span class="ja" lang="ja">${JA[en]||esc(en)}</span><span class="en">// ${esc(en.toUpperCase())}</span>`};
+/* changing page, the title decodes: katakana and letters flicker for a quarter of a second and settle from the left */
+let hLast='',hRun=0;
+const KANA='アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワン',LAT='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/#';
+function hScramble(){const run=++hRun,ja=$('#h .ja'),en=$('#h .en');if(!ja||!en)return;const A=ja.textContent,B=en.textContent,N=9;let f=0;
+  const mix=(t,set,k)=>[...t].map((c,i)=>c==' '||c=='/'||i<k?c:set[Math.random()*set.length|0]).join('');
+  const step=()=>{if(run!=hRun)return;f++;const done=f>=N;ja.textContent=done?A:mix(A,KANA,Math.floor(A.length*f/N));en.textContent=done?B:mix(B,LAT,Math.floor(B.length*f/N));if(!done)setTimeout(step,28)};step()}
+const setH=en=>{$('#h').innerHTML=`<span class="ja" lang="ja">${JA[en]||esc(en)}</span><span class="en">// ${esc(en.toUpperCase())}</span>`;
+  if(en!=hLast){const first=!hLast;hLast=en;if(!first&&!matchMedia('(prefers-reduced-motion: reduce)').matches)hScramble()}else hRun++};
 
 /* the hidden switch: tap the Japanese page title to flip light and dark; hold it to follow the phone again */
 function themeSet(t){const r=document.documentElement;if(t)r.dataset.theme=t;else delete r.dataset.theme;
