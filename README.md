@@ -76,6 +76,8 @@ You can add more locations with one of three layouts:
 
 The drawings are wireframe 3D, with depth going up and to the right. A location can't be made smaller than the highest section, shelf or drawer that holds records, so your placements are never lost by an edit.
 
+**Look inside a section**: tap a section (or shelf, or drawer) to select it, then hold it for half a second. A lime line fills along its bottom and its records open as covers, standing front to back in their order, like a crate. Swipe up or tap **Flip** to flip the front record away, swipe down or tap **Back** to bring it back; the tops of the records behind show their titles. Tap the front cover or **Open card** for its full card, and ✕ to go back to the drawing. A short tap still clears the selection as before.
+
 When you place a record at a position that is already taken, the records from that position onwards shift one place along, as if you slid it in on the shelf (in a drawer: one place further back).
 
 ## Use it
