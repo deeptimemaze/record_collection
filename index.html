@@ -312,6 +312,14 @@ button.t .tw{display:block}
 @media(prefers-color-scheme:light){:root:not([data-theme=dark]) .rec.rq{--rqb:#000;--rqf:#c6ff00}}:root[data-theme=light] .rec.rq{--rqb:#000;--rqf:#c6ff00}
 .rec.rq{background:var(--rqb);border-color:var(--rqf);color:var(--rqf);--ink:var(--rqf);--mute:var(--rqf);--line2:var(--rqf);--hl:var(--rqf);--hl-t:var(--rqf);
   --az:var(--rqf);--az-glow:none;--thumb:var(--rqb);--sc:var(--rqf)!important}
+#rail{position:fixed;z-index:4;right:0;top:170px;bottom:calc(84px + env(safe-area-inset-bottom));width:18px;touch-action:none;cursor:ns-resize}
+#rail[hidden]{display:none}
+#rail::before{content:"";position:absolute;top:0;bottom:0;right:6px;width:1px;background:var(--line2)}
+.rtk span{position:absolute;right:4px;width:5px;height:1px;background:var(--mute)}
+#rail.drag .rtk span[data-y]:not([data-y=""])::after{content:attr(data-y);position:absolute;right:9px;top:-6px;padding:0 3px;background:var(--bg);color:var(--mute);font:600 9px/12px var(--mono)}
+.rmk{position:absolute;right:2px;width:12px;height:3px;margin-top:-1px;background:var(--y)}
+.rbub{display:none;position:absolute;right:22px;margin-top:-10px;padding:3px 7px;background:var(--y);color:#000;font:700 11px/14px var(--mono);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+#rail.drag .rbub{display:block}
 .rec{--cbg:var(--card)}.rec.rq{--cbg:var(--rqb)}
 .rec .cat{position:absolute;top:-7px;right:12px;z-index:2;padding:0 5px;background:var(--cbg);color:var(--mute);font:500 9px/12px var(--mono);letter-spacing:.14em;white-space:nowrap;pointer-events:none}
 .rec.rq ::selection{background:var(--rqf);color:var(--rqb)}
@@ -327,6 +335,21 @@ button.t .tw{display:block}
 .bpmc.sug{border-style:dashed;opacity:.8;font-weight:600}
 /* the beat: a small bar in the chip flashes once per beat at the record's tempo, so the list holds many rhythms */
 .bpmc::before{content:"";display:inline-block;width:3px;height:9px;margin-right:5px;vertical-align:-1px;background:currentColor;animation:beat var(--bt,.5s) linear infinite}
+/* scanlines: very faint lines over the whole screen, like an old monitor; Data → App has a switch */
+body::after{content:"";position:fixed;inset:0;z-index:200;pointer-events:none;background:repeating-linear-gradient(to bottom,rgba(255,255,255,.028) 0 1px,transparent 1px 3px)}
+@media(prefers-color-scheme:light){:root:not([data-theme=dark]) body::after{background:repeating-linear-gradient(to bottom,rgba(0,0,0,.035) 0 1px,transparent 1px 3px)}}
+:root[data-theme=light] body::after{background:repeating-linear-gradient(to bottom,rgba(0,0,0,.035) 0 1px,transparent 1px 3px)}
+html.noscan body::after{display:none}
+#app.chg-out{animation:chgout .09s ease-in forwards}@keyframes chgout{to{transform:scaleY(.006);filter:brightness(2.4)}}
+#app.chg-in{animation:chgin .16s ease-out}@keyframes chgin{0%{transform:scaleX(.7) scaleY(.006);filter:brightness(2.4)}100%{transform:none;filter:none}}
+/* opening a full card: its top band loses tracking for a moment, in slices with a lime and magenta split, then locks */
+#sheetbody.trk .thumb.big{animation:trk1 .12s steps(2) 1}#sheetbody.trk .shd>div:first-child{animation:trk2 .12s steps(2) 1}#sheetbody.trk .shd .rcol{animation:trk3 .12s steps(2) 1}
+@keyframes trk1{0%{transform:translateX(10px);box-shadow:-3px 0 #ff2e88,3px 0 #c6ff00}50%{transform:translateX(-6px);box-shadow:3px 0 #ff2e88}100%{transform:none}}
+@keyframes trk2{0%{transform:translateX(-12px);text-shadow:2px 0 #ff2e88,-2px 0 #c6ff00}50%{transform:translateX(7px);text-shadow:-2px 0 #ff2e88}100%{transform:none}}
+@keyframes trk3{0%{transform:translateX(8px)}50%{transform:translateX(-9px)}100%{transform:none}}
+/* switching light and dark from the title: the colours wobble across the screen like an old monitor being degaussed */
+html.dgs{animation:dgs .46s ease-out}
+@keyframes dgs{0%{filter:none}18%{filter:hue-rotate(95deg) saturate(3)}40%{filter:hue-rotate(-75deg) saturate(2.2) brightness(1.2)}65%{filter:hue-rotate(35deg) saturate(1.4)}82%{filter:hue-rotate(-12deg)}100%{filter:none}}
 @keyframes beat{0%{opacity:1}35%,100%{opacity:.15}}
 @media(prefers-reduced-motion:reduce){.bpmc::before{animation:none;opacity:.6}}
 .pnote{display:flex;align-items:center;gap:10px;margin:14px 0 0;padding:8px 10px;border:2px solid var(--hl);font:600 11px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.06em}.pnote span{flex:1}
@@ -536,6 +559,10 @@ label.ck input{width:20px;height:20px}
 .tkr [data-tk]::after{content:"";position:absolute;left:0;bottom:-3px;width:0;height:2px;background:var(--meter)}
 .tkr [data-tk].hold::after{width:100%;transition:width .5s linear}
 .tkr.tkf{box-shadow:inset 2px 0 0 var(--meter)}.tkr.tkf>span:nth-child(2){color:var(--meter);font-weight:700}.tkn{color:var(--meter)}
+.tkms{display:grid;grid-template-columns:auto 1fr;gap:5px 8px;align-items:center;margin:8px 0 0}.tkm{display:contents}
+.tkm>span:first-child{color:var(--mute);font:600 10px/1 var(--mono);min-width:8px}
+.tkbar{display:flex;gap:2px;height:12px}.tkbar i{flex:1 1 0;min-width:2px;background:var(--line2);cursor:pointer}.tkbar i.f{background:var(--meter)}
+.tkr.tkhit{animation:tkhit .9s ease-out}@keyframes tkhit{0%{background:color-mix(in srgb,var(--meter) 30%,transparent)}100%{background:transparent}}
 .tkb{padding:1px 5px;background:none;border:1.5px solid var(--az);border-radius:6px!important;color:var(--az);font:700 10px/1.3 var(--mono)}
 .tks{margin-top:10px}
 .dtok{margin:10px 0 4px}.dtok label{margin-top:0}.dtok .frow{display:flex;gap:8px}.dtok input{min-height:42px;padding:8px 12px}.dtok a{color:var(--hl-t)}.tks div{grid-template-columns:34px 1fr}.tks em{display:block;font-style:normal;font-size:11px;color:var(--mute)}
@@ -611,7 +638,7 @@ label.ck input{width:20px;height:20px}
 })();
 </script>
 <script id="crate-main" type="text/x-crate">
-const APP_VERSION=128,APP_DATE='29 Nov 2026';
+const APP_VERSION=129,APP_DATE='29 Nov 2026';
 const COVER_CACHE='vinyl-covers-2'; // must match COVERS in sw.js
 const DEFAULT_LOCS=[
  {id:'kallax',name:'Kallax shelf',mode:'grid',cols:3,rows:4,cap:0,formats:['lp']},
@@ -1250,6 +1277,28 @@ function qbarHTML(){
   const n=qOrder.length;if(!n)return '';
   return `<div><span>${n} to place</span><button class="chip" data-qclr="1">Clear</button><button class="chip qp" data-qplace="1">Place</button></div>`;
 }
+/* the crate index: a thin rail at the right edge of Records. Ticks mark where each year you added records starts (the list
+   runs newest first), a lime marker shows where you are; drag it to flick through the crate, with the month in a bubble */
+let railM=[],railDrag=false;
+const rail=(()=>{const e=document.createElement('div');e.id='rail';e.hidden=true;e.setAttribute('aria-hidden','true');e.innerHTML='<div class="rtk"></div><i class="rmk"></i><b class="rbub"></b>';document.body.appendChild(e);return e})();
+const railDate=r=>{const d=r&&r.da||'';return d?`${MON[+d.slice(5,7)-1]||''} ${d.slice(0,4)}`:'No date'};
+function railSet(m){if(view!='rec'||m.length<40){rail.hidden=true;return}railM=m;rail.hidden=false;
+  const ys=[];let last=null;m.forEach((r,i)=>{const y=(r.da||'').slice(0,4);if(y!=last){ys.push([y,i]);last=y}});
+  let lp=-1;  // a year whose label would crowd the one above keeps its tick but not its label
+  rail.querySelector('.rtk').innerHTML=ys.map(([y,i])=>{const p=i/(m.length-1)*100,lab=lp<0||p-lp>=5;if(lab)lp=p;
+    return `<span style="top:${p.toFixed(2)}%" data-y="${lab?(y?"'"+y.slice(2):'—'):''}"></span>`}).join('');railMark()}
+function railCards(){return $('#list')?$('#list').querySelectorAll('.rec'):[]}
+function railMark(){if(rail.hidden||railDrag)return;const c=railCards(),st=$('.stick'),top=st?st.getBoundingClientRect().bottom:0;let i=0;
+  for(;i<c.length;i++)if(c[i].getBoundingClientRect().bottom>top+4)break;
+  rail.querySelector('.rmk').style.top=(Math.min(i,railM.length-1)/Math.max(1,railM.length-1)*100)+'%'}
+let railRaf=0;addEventListener('scroll',()=>{if(rail.hidden||railRaf)return;railRaf=requestAnimationFrame(()=>{railRaf=0;railMark()})},{passive:true});
+{const go=e=>{const b=rail.getBoundingClientRect(),f=Math.max(0,Math.min(1,(e.clientY-b.top)/b.height)),n=railM.length,i=Math.round(f*(n-1));
+    if(i>=lim-5){lim=Math.min(n,i+60);fillList()}
+    const c=railCards()[i];if(c){const st=$('.stick'),h=st?st.offsetHeight:0;window.scrollTo(0,c.getBoundingClientRect().top+scrollY-h-12)}
+    rail.querySelector('.rmk').style.top=(f*100)+'%';const bb=rail.querySelector('.rbub');bb.textContent=railDate(railM[i]);bb.style.top=(f*100)+'%'};
+  rail.addEventListener('pointerdown',e=>{railDrag=true;rail.classList.add('drag');try{rail.setPointerCapture(e.pointerId)}catch(x){}go(e);e.preventDefault()});
+  rail.addEventListener('pointermove',e=>{if(railDrag)go(e)});
+  const end=()=>{if(!railDrag)return;railDrag=false;rail.classList.remove('drag');railMark()};rail.addEventListener('pointerup',end);rail.addEventListener('pointercancel',end)}
 function fillList(){
   const m=matches();let mini='';
   if(q.trim()&&m.length)locs.forEach(l=>{
@@ -1262,7 +1311,7 @@ function fillList(){
     (view=='fav'&&!recs.some(r=>r.fav))?'<div class="empty">Nothing selected yet.<br>Long-press a record, or choose a selection on its card, to add it here.</div>':
     (view=='fav'&&!recs.some(inSelTab))?`<div class="empty">Nothing in ${esc(selName(selTab))} yet.<br>Long-press a record until it shows this hatching.</div>`:
     !m.length?`<div class="empty">No matches.${view=='rec'&&fOn()?'<br><button class="chip" data-fltclr="1" style="margin-top:12px">Clear filters</button>':''}</div>`:
-    `<div class="count">${view=='fav'?m.length+' selected':fOn()||q.trim()?`${m.length} of ${recs.length} records`:`${m.length} record${m.length==1?'':'s'}`}</div>`+m.slice(0,lim).map(r=>recHTML(r)).join('')+(m.length>lim?`<button class="btn" data-more="1">Show more</button>`:'');
+    (railSet(m),'')+`<div class="count">${view=='fav'?m.length+' selected':fOn()||q.trim()?`${m.length} of ${recs.length} records`:`${m.length} record${m.length==1?'':'s'}`}</div>`+m.slice(0,lim).map(r=>recHTML(r)).join('')+(m.length>lim?`<button class="btn" data-more="1">Show more</button>`:'');
 }
 // to: a selection (0-3) from the full card; left out, a long-press steps to the next one, after C back to none
 function toggleFav(id,to){
@@ -1286,13 +1335,16 @@ function selNote(id){
 const JA={Records:'レコード',Storage:'収納',Selected:'選択',Explore:'探索',Data:'データ'};
 /* changing page, the title decodes: katakana and letters flicker for a quarter of a second and settle from the left */
 let hLast='',hRun=0;
+const still=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const KANA='アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワン',LAT='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/#';
 function hScramble(){const run=++hRun,ja=$('#h .ja'),en=$('#h .en');if(!ja||!en)return;const A=ja.textContent,B=en.textContent,N=9;let f=0;
   const mix=(t,set,k)=>[...t].map((c,i)=>c==' '||c=='/'||i<k?c:set[Math.random()*set.length|0]).join('');
   const step=()=>{if(run!=hRun)return;f++;const done=f>=N;ja.textContent=done?A:mix(A,KANA,Math.floor(A.length*f/N));en.textContent=done?B:mix(B,LAT,Math.floor(B.length*f/N));if(!done)setTimeout(step,28)};step()}
+const scanOn=()=>{try{return KV.getItem('vinylScan')!='0'}catch(e){return true}},scanApply=()=>document.documentElement.classList.toggle('noscan',!scanOn());scanApply();
 const setH=en=>{$('#h').innerHTML=`<span class="ja" lang="ja">${JA[en]||esc(en)}</span><span class="en">// ${esc(en.toUpperCase())}</span>`;
   if(en!=hLast){const first=!hLast;hLast=en;if(!first&&!matchMedia('(prefers-reduced-motion: reduce)').matches)hScramble()}else hRun++};
 
+function degauss(fn){const h=document.documentElement;if(still()){fn();return}h.classList.remove('dgs');void h.offsetWidth;h.classList.add('dgs');setTimeout(fn,150);setTimeout(()=>h.classList.remove('dgs'),480)}
 /* the hidden switch: tap the Japanese page title to flip light and dark; hold it to follow the phone again */
 function themeSet(t){const r=document.documentElement;if(t)r.dataset.theme=t;else delete r.dataset.theme;
   try{t?localStorage.setItem('crateTheme',t):localStorage.removeItem('crateTheme')}catch(e){}
@@ -1300,9 +1352,9 @@ function themeSet(t){const r=document.documentElement;if(t)r.dataset.theme=t;els
   render()}
 const themeNow=()=>document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');
 {let hold=0,held=false;const h=$('#h');
-  h.addEventListener('pointerdown',e=>{if(!e.target.closest('.ja'))return;held=false;clearTimeout(hold);hold=setTimeout(()=>{held=true;themeSet(null);toast('Following the phone’s light or dark mode')},650)});
+  h.addEventListener('pointerdown',e=>{if(!e.target.closest('.ja'))return;held=false;clearTimeout(hold);hold=setTimeout(()=>{held=true;degauss(()=>themeSet(null));toast('Following the phone’s light or dark mode')},650)});
   const stop=()=>clearTimeout(hold);h.addEventListener('pointerup',stop);h.addEventListener('pointercancel',stop);h.addEventListener('pointerleave',stop);
-  h.addEventListener('click',e=>{if(!e.target.closest('.ja'))return;if(held){held=false;return}themeSet(themeNow()=='light'?'dark':'light')});
+  h.addEventListener('click',e=>{if(!e.target.closest('.ja'))return;if(held){held=false;return}const t=themeNow()=='light'?'dark':'light';degauss(()=>themeSet(t))});
   h.addEventListener('contextmenu',e=>{if(e.target.closest('.ja'))e.preventDefault()})}
 {const t=document.documentElement.dataset.theme;if(t){const c=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();document.querySelectorAll('meta[name=theme-color]').forEach(m=>m.content=c)}}
 /* the phone's back button steps back through pages (the bottom tabs, Explore's tabs, Lab's pages and games) instead of closing the app.
@@ -1314,8 +1366,14 @@ const navKey=()=>navKeyOf(navState());
 function navNote(){const k=navKey();if(k==navKeyLast)return;
   if(navKeyLast!==null&&!navRestoring)try{history.pushState(navState(),'')}catch(e){}else try{if(!history.state||!history.state.sheet)history.replaceState(navState(),'')}catch(e){}
   navKeyLast=k}
+/* changing tab: the page collapses to a bright line and the next one opens from it, like an old TV changing channel */
+let chgBusy=false;
+function chgTo(fn){const a=$('#app');if(still()||chgBusy||!a){fn();return}chgBusy=true;
+  const org=()=>{a.style.transformOrigin=`50% ${Math.max(0,scrollY+innerHeight/2-(a.getBoundingClientRect().top+scrollY))}px`};
+  org();a.classList.add('chg-out');
+  setTimeout(()=>{a.classList.remove('chg-out');fn();org();a.classList.add('chg-in');setTimeout(()=>{a.classList.remove('chg-in');a.style.transformOrigin='';chgBusy=false},170)},90)}
 function render(){
-  navNote();
+  navNote();rail.hidden=true;
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v==view));
   const app=$('#app');
   if(view=='rec'||view=='fav'){
@@ -3486,7 +3544,8 @@ function dataView(msg=''){
       const u=getUndo();
       h+=`<div class="qdots dpdots" role="tablist" aria-label="App pages">${['Phone storage','App'].map((t,i)=>`<button class="${i==dPage?'on':''}" data-dpg="${i}" role="tab" aria-selected="${i==dPage}" aria-label="${t}, page ${i+1} of 2"></button>`).join('')}</div>
       <div class="qpw dpw" id="dpw"><div class="qtrack" id="dtrack"><div class="dpg">`+sec('Phone storage')+`<div id="stor"><p class="mute">Measuring…</p></div></div><div class="dpg">`+
-      sec('App')+`<p class="mute">Crate · version ${APP_VERSION} · ${APP_DATE}</p><button class="btn" id="upd">Check for updates</button><p class="mute" id="updmsg" style="min-height:1.4em"></p>
+      sec('App')+`<div class="dimp"><div><b>Scanlines</b><span>Faint lines over the screen, like an old monitor.</span></div><button class="tog${scanOn()?'':' off'}" id="scant" role="switch" aria-checked="${scanOn()}" aria-label="Scanlines"></button></div>
+      <p class="mute">Crate · version ${APP_VERSION} · ${APP_DATE}</p><button class="btn" id="upd">Check for updates</button><p class="mute" id="updmsg" style="min-height:1.4em"></p>
       <div class="dzone"><h2 class="dh">Danger zone</h2><p class="mute">Each of these asks before it removes anything.</p>
       ${u?'<button class="btn dng" id="dzu">Drop undo copy</button>':''}<button class="btn dng" id="scc">Clear saved covers</button>${gigs.length?'<button class="btn dng" id="gclr">Remove concerts</button>':''}<button class="btn dng" id="clr">Clear all records</button></div></div></div></div>`;
     }
@@ -3526,6 +3585,7 @@ function dataView(msg=''){
     on('gclr',async()=>{if(!await ask('Remove all imported concerts? Your records are not affected.','Remove concerts',true))return;gigs=[];saveGigs();dataView('Concerts removed.')});
     on('oyb',oyRun);on('arb',artRun);on('plb',plcRun);on('smb',smRun);on('sib',siRun);on('dgb',dgRun);on('dtoks',dgTokSave);on('dtokx',()=>{if(!confirm('Remove your Discogs token from this phone?'))return;try{KV.removeItem('vinylDgToken')}catch(e){}lkOpen.add('dg');dataView()});
     if($('#dtok'))$('#dtok').onkeydown=e=>{if(e.key=='Enter')dgTokSave()};on('bpb',bpmRun);on('tdb',tdRun);on('lkall',runAll);
+    on('scant',()=>{const v=!scanOn();try{KV.setItem('vinylScan',v?'1':'0')}catch(e){}scanApply();const t=$('#scant');t.classList.toggle('off',!v);t.setAttribute('aria-checked',v)});
     on('upd',async()=>{$('#updmsg').textContent='Checking...';const m=await checkUpdate(true);if($('#updmsg'))$('#updmsg').textContent=m});
     on('cvt',()=>{try{KV.setItem('vinylCoverOff',covOn()?'1':'0')}catch(e){}dataView()});
     on('cvd',async()=>{$('#cvmsg').textContent='Testing...';const m=await covDiag();if($('#cvmsg'))$('#cvmsg').textContent=m});
@@ -3554,6 +3614,9 @@ let tkOpen=false;try{tkOpen=KV.getItem('vinylTkOpen')=='1'}catch(e){}
 const tkKey=t=>akey(t.t)||t.p||'',tkIsFav=(r,t)=>(r.tf||[]).includes(tkKey(t));
 const durS=d=>{if(!d)return 0;return d.split(':').reduce((t,x)=>t*60+(+x),0)};
 const durF=n=>{const h=Math.floor(n/3600),m=Math.floor(n%3600/60),x=String(n%60).padStart(2,'0');return h?`${h}:${String(m).padStart(2,'0')}:${x}`:`${m}:${x}`};
+// the time bar: each side (or disc) as a bar of its tracks, each as long as the track, favourites lime; shown while closed too
+function tkBars(r,gs,sum){const tl=r.tl||[],b=gs.filter(g=>sum(g.l));if(!b.length)return '';
+  return `<div class="tkms">${b.map(g=>`<div class="tkm"><span>${esc(g.g.replace('Side ','').replace('Disc ','D'))}</span><span class="tkbar">${g.l.map(t=>`<i data-tki="${tl.indexOf(t)}"${tkIsFav(r,t)?' class="f"':''} style="flex-grow:${durS(t.d)}" title="${esc((t.p?t.p+' · ':'')+t.t+' · '+t.d)}"></i>`).join('')}</span></div>`).join('')}</div>`}
 function tracksHTML(r){const tl=r.tl||[];
   if(!tl.length)return r.tld?'':`<label>Tracklist</label><p class="mute" style="margin:0">Not looked up yet: Data → Lookups → Details from Discogs.</p>`;
   const sum=l=>l.every(t=>t.d)?l.reduce((n,t)=>n+durS(t.d),0):0,ra=akey(artName(r.artist));
@@ -3562,10 +3625,10 @@ function tracksHTML(r){const tl=r.tl||[];
   const T=(r.bpmT||[]).filter(t=>t.ab||t.dz),bpm=t=>T.find(x=>x.p&&x.p==t.p)||T.find(x=>akey(x.t)==akey(t.t));
   const src=t=>[t.ab?`${t.ab} AcousticBrainz`:'',t.dz?`${t.dz} Deezer${t.x?'':' (other mix?)'}`:''].filter(Boolean).join(' · ');
   const row=t=>{const b=bpm(t),v=b&&trackBpm(b),a=t.a&&akey(artName(t.a))!=ra?t.a:'';
-    return `<div class="tkr${tkIsFav(r,t)?' tkf':''}"><span>${esc(t.p||'')}</span><span data-tk="${esc(tkKey(t))}">${esc(t.t)}${a?`<em>${esc(a)}</em>`:''}</span><span>${t.d?esc(t.d):''}${v?`<button class="tkb" data-bu="${v}" title="${esc(src(b))}. Tap to use it" aria-label="Use ${v} BPM">${Math.round(v)}</button>`:''}</span></div>`};
+    return `<div class="tkr${tkIsFav(r,t)?' tkf':''}" data-tkr="${tl.indexOf(t)}"><span>${esc(t.p||'')}</span><span data-tk="${esc(tkKey(t))}">${esc(t.t)}${a?`<em>${esc(a)}</em>`:''}</span><span>${t.d?esc(t.d):''}${v?`<button class="tkb" data-bu="${v}" title="${esc(src(b))}. Tap to use it" aria-label="Use ${v} BPM">${Math.round(v)}</button>`:''}</span></div>`};
   const tot=sum(tl),head=gs.length>1||gs[0].g,nf=tl.filter(t=>tkIsFav(r,t)).length;
   return `<label>Tracklist</label><div class="tkl${tkOpen?' open':''}" id="tkl"><button class="tkh" id="tkh" aria-expanded="${tkOpen}"><b>${plur(tl.length,'track')}${tot?' · '+durF(tot):''}${nf?` · <span class="tkn">★ ${nf}</span>`:''}</b><i aria-hidden="true">›</i></button>
-    <div class="tkx">${gs.map(g=>{const n=sum(g.l);return (head&&g.g?`<div class="tkg"><span>${esc(g.g)}</span><span>${n?durF(n):''}</span></div>`:'')+g.l.map(row).join('')}).join('')}</div></div>`}
+    ${tkBars(r,gs,sum)}<div class="tkx">${gs.map(g=>{const n=sum(g.l);return (head&&g.g?`<div class="tkg"><span>${esc(g.g)}</span><span>${n?durF(n):''}</span></div>`:'')+g.l.map(row).join('')}).join('')}</div></div>`}
 function tagRowHTML(r){const t=fmtTags(r.fmt);
   return t.length?`<div class="ftags">${t.map(x=>`<span class="tag">${esc(x)}</span>`).join('')}</div>`:''}
 function detailsHTML(r){
@@ -3841,6 +3904,8 @@ function openRecSheet(id){
       el.addEventListener('pointermove',e=>{if(tm&&Math.hypot(e.clientX-x0,e.clientY-y0)>10)stop()});
       ['pointerup','pointercancel','pointerleave'].forEach(n=>el.addEventListener(n,()=>{if(tm)stop()}));
       el.addEventListener('contextmenu',e=>e.preventDefault())});
+    body.querySelectorAll('[data-tki]').forEach(e=>e.onclick=()=>{tkOpen=true;$('#tkl').classList.add('open');$('#tkh').setAttribute('aria-expanded',true);try{KV.setItem('vinylTkOpen','1')}catch(x){}
+      const row=body.querySelector(`.tkr[data-tkr="${e.dataset.tki}"]`);if(!row)return;row.scrollIntoView({block:'center',behavior:still()?'auto':'smooth'});row.classList.remove('tkhit');void row.offsetWidth;row.classList.add('tkhit')});
     if($('#tkh'))$('#tkh').onclick=()=>{tkOpen=!tkOpen;$('#tkl').classList.toggle('open',tkOpen);$('#tkh').setAttribute('aria-expanded',tkOpen);try{KV.setItem('vinylTkOpen',tkOpen?'1':'0')}catch(e){}};
     $('#cx').onclick=()=>{clearTimeout(tapT);closeSheet()};
     if($('#ok'))$('#ok').onclick=()=>{place(r,sec?lid:null,sec,sec?parseInt($('#pos').value)||null:null);sheetDirty=true;closeSheet()};
@@ -3957,7 +4022,7 @@ let sheetOpen=false;
 let sheetDraw=null,sheetDirty=false;
 const refresh=()=>{if(sheetOpen&&sheetDraw){sheetDirty=true;sheetDraw()}else render()};
 // a sheet always opens at its top, not where the last one was left scrolled
-function showSheet(){icoStart();$('#sheet').classList.add('open');if(!sheetOpen){$('#sheetbody').scrollTop=0;try{history.pushState({sheet:1,...navState()},'')}catch(e){}}sheetOpen=true}
+function showSheet(){icoStart();$('#sheet').classList.add('open');if(!sheetOpen){const sb=$('#sheetbody');if(!still()&&sb.querySelector('.shd')){sb.classList.remove('trk');void sb.offsetWidth;sb.classList.add('trk');setTimeout(()=>sb.classList.remove('trk'),260)}$('#sheetbody').scrollTop=0;try{history.pushState({sheet:1,...navState()},'')}catch(e){}}sheetOpen=true}
 function sheetGone(){listenStop();saveNow();if(!sheetOpen)return false;sheetOpen=false;sheetDraw=null;$('#sheet').classList.remove('open','full');
   if(sheetDirty){sheetDirty=false;render()}return true}
 function closeSheet(){if(sheetGone())try{if(history.state&&history.state.sheet)history.back()}catch(e){}}
@@ -4048,7 +4113,7 @@ document.addEventListener('click',e=>{
   const t=e.target.closest('button,.rec[data-id]');if(!t)return;
   const d=t.dataset;
   if(d.st!=null){selTab=+d.st;selKeep.clear();qOrder=[];lim=100;fillList();window.scrollTo(0,0)}
-  else if(d.v){if(d.v!='fav')qOrder=[];selKeep.clear();view=d.v;render();window.scrollTo(0,0)}
+  else if(d.v){const to=d.v,go=()=>{if(to!='fav')qOrder=[];selKeep.clear();view=to;render();window.scrollTo(0,0)};to!=view?chgTo(go):go()}
   else if(d.rq){const r=recs.find(x=>x.id==d.rq);if(!r)return;if(r.rq)delete r.rq;else r.rq=1;save();t.outerHTML=rqChip(r);
     document.querySelectorAll(`#app .rec[data-id="${CSS.escape(r.id)}"]`).forEach(c=>c.outerHTML=recHTML(r))}
   else if(d.qclr){qOrder=[];fillList()}
